@@ -1,0 +1,145 @@
+spring:
+  application:
+    name: hospital-api
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hospital_db
+    username: ${DB_USERNAME:hospital_user}
+    password: ${DB_PASSWORD:hospital_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      connection-timeout: 20000
+      max-lifetime: 1200000
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+    open-in-view: false
+  
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 9
+    locations: classpath:db/migration
+  
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+  
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=10m
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:your-256-bit-secret-key-here-change-in-production-minimum-32-chars}
+  expiration: 86400000 # 24 hours in milliseconds
+  refresh-expiration: 604800000 # 7 days in milliseconds
+
+# OpenAPI / Swagger Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.hospital: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Application Custom Properties
+app:
+  base-url: ${APP_BASE_URL:http://localhost:3000}
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:5173
+  pagination:
+    default-page-size: 20
+    max-page-size: 100
+  queue:
+    max-wait-time-minutes: 120
+  notification:
+    enabled: true
+  rate-limit:
+    requests-per-minute: 120
+  session:
+    timeout-minutes: 30
+
+# Twilio Configuration for OTP SMS and WhatsApp
+twilio:
+  account-sid: ${TWILIO_ACCOUNT_SID:}
+  auth-token: ${TWILIO_AUTH_TOKEN:}
+  phone-number: ${TWILIO_PHONE_NUMBER:}
+  enabled: ${TWILIO_ENABLED:false}
+  whatsapp:
+    enabled: ${TWILIO_WHATSAPP_ENABLED:false}
+    from-number: ${TWILIO_WHATSAPP_FROM:whatsapp:+14155238886}  # Twilio Sandbox number
+
+# OTP Configuration
+otp:
+  expiry-minutes: 5
+  dummy-mode: true  # Set to false in production to use real Twilio SMS
+
+---
+# Production Profile
+spring:
+  config:
+    activate:
+      on-profile: prod
+  
+  datasource:
+    url: ${DATABASE_URL}
+    hikari:
+      maximum-pool-size: 30
+  
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+logging:
+  level:
+    root: WARN
+    com.hospital: INFO
+    org.hibernate.SQL: WARN
