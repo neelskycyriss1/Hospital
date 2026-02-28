@@ -50,6 +50,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/otp/**").permitAll()  // OTP verification endpoints
                         .requestMatchers("/walk-in/**").permitAll()  // Walk-in patient endpoints
+                        .requestMatchers("/kiosk/auto-checkin").permitAll()  // Kiosk auto check-in (OTP-verified)
                         .requestMatchers("/public/**").permitAll()  // Public endpoints (shareable case files, etc.)
                         .requestMatchers("/lcd/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/api-docs/**", "/swagger-ui.html").permitAll()

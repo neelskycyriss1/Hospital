@@ -35,6 +35,7 @@ com\hospital\api\dto\admin\ActiveTreatmentPlanOverviewDTO.class
 com\hospital\api\controller\FamilyController.class
 com\hospital\api\entity\ConsentForm.class
 com\hospital\api\entity\FamilyLink$FamilyLinkBuilder.class
+com\hospital\api\dto\admin\AdminPatientReportRequest$AdminPatientReportRequestBuilder.class
 com\hospital\api\entity\PrescriptionItem.class
 com\hospital\api\service\AuthService$1.class
 com\hospital\api\dto\otp\OtpResponse$Builder.class
@@ -84,6 +85,7 @@ com\hospital\api\dto\auth\RegisterRequest$RegisterRequestBuilder.class
 com\hospital\api\security\UserPrincipal$UserPrincipalBuilder.class
 com\hospital\api\controller\AdminController.class
 com\hospital\api\dto\billing\InvoiceLineDTO$InvoiceLineDTOBuilder.class
+com\hospital\api\service\LabReportIngestionService.class
 com\hospital\api\repository\PatientNoteRepository.class
 com\hospital\api\service\BillingService.class
 com\hospital\api\entity\CaseReassignment.class
@@ -204,6 +206,7 @@ com\hospital\api\entity\FamilyLink.class
 com\hospital\api\service\AppointmentService$1.class
 com\hospital\api\dto\casecompletion\CaseCompletionResponse$BillItem$BillItemBuilder.class
 com\hospital\api\entity\BaseEntity.class
+com\hospital\api\service\AdminReportService.class
 com\hospital\api\controller\QueueController.class
 com\hospital\api\dto\reassignment\ReassignCaseRequest$ReassignCaseRequestBuilder.class
 com\hospital\api\dto\otp\SendOtpRequest.class
@@ -212,12 +215,15 @@ com\hospital\api\entity\PatientConsent.class
 com\hospital\api\repository\TreatmentPlanRepository.class
 com\hospital\api\dto\department\DepartmentDTO$DepartmentDTOBuilder.class
 com\hospital\api\dto\admin\DepartmentStatsDTO$DepartmentStatsDTOBuilder.class
+com\hospital\api\dto\auth\ResetPasswordRequest.class
 com\hospital\api\dto\setup\SetupStep3Request$SetupStep3RequestBuilder.class
 com\hospital\api\dto\patient\PatientFullProfileDTO$AssignedDoctorDTO$AssignedDoctorDTOBuilder.class
 com\hospital\api\exception\UnauthorizedException.class
 com\hospital\api\dto\pharmacy\CreatePharmacyOrderRequest.class
 com\hospital\api\dto\payment\PaymentDTO.class
+com\hospital\api\dto\kiosk\KioskCheckInRequest.class
 com\hospital\api\dto\doctor\DoctorDTO.class
+com\hospital\api\controller\KioskController.class
 com\hospital\api\dto\treatment\ActiveTreatmentStageSummaryDTO$ActiveTreatmentStageSummaryDTOBuilder.class
 com\hospital\api\HospitalApiApplication.class
 com\hospital\api\dto\otp\OtpResponse.class
@@ -261,6 +267,7 @@ com\hospital\api\controller\WalkInController.class
 com\hospital\api\repository\NotificationRepository.class
 com\hospital\api\entity\LabOrder$LabOrderBuilder.class
 com\hospital\api\dto\appointment\BookAppointmentRequest.class
+com\hospital\api\dto\admin\AdminPatientReportRequest.class
 com\hospital\api\dto\exit\CreateExitSummaryRequest$CreateExitSummaryRequestBuilder.class
 com\hospital\api\dto\casecompletion\CaseCompletionResponse.class
 com\hospital\api\controller\OperationalAnalyticsController.class
@@ -276,21 +283,25 @@ com\hospital\api\entity\AccessAuditLog.class
 com\hospital\api\dto\auth\LoginRequest.class
 com\hospital\api\service\AnalyticsService.class
 com\hospital\api\enums\LabOrderStatus.class
+com\hospital\api\dto\auth\ForgotPasswordRequest.class
 com\hospital\api\dto\pharmacy\PharmacyOrderItemDTO$PharmacyOrderItemDTOBuilder.class
 com\hospital\api\entity\CaseFileToken.class
 com\hospital\api\dto\appointment\AppointmentDTO.class
 com\hospital\api\dto\admin\CreateChiefComplaintRequest.class
 com\hospital\api\dto\common\ApiResponse.class
+com\hospital\api\dto\auth\VerifyResetOtpRequest.class
 com\hospital\api\repository\LabResultRepository.class
 com\hospital\api\controller\AppointmentController.class
 com\hospital\api\repository\HospitalQueueRepository.class
 com\hospital\api\dto\lab\LabQueueItemDTO$LabQueueItemDTOBuilder.class
 com\hospital\api\dto\prescription\PrescriptionDTO.class
+com\hospital\api\dto\kiosk\KioskAutoCheckInResponse$KioskAutoCheckInResponseBuilder.class
 com\hospital\api\dto\casecompletion\CaseCompletionResponse$CaseCompletionResponseBuilder.class
 com\hospital\api\service\DepartmentService.class
 com\hospital\api\dto\appointment\BookAppointmentRequest$BookAppointmentRequestBuilder.class
 com\hospital\api\config\IdempotencyFilter.class
 com\hospital\api\entity\Prescription.class
+com\hospital\api\service\KioskService.class
 com\hospital\api\service\SetupService.class
 com\hospital\api\entity\DoctorTimeOff$DoctorTimeOffBuilder.class
 com\hospital\api\entity\InvoiceLine$InvoiceLineBuilder.class
@@ -323,6 +334,7 @@ com\hospital\api\dto\admin\CreateDoctorRequest.class
 com\hospital\api\entity\LabTechnician$LabTechnicianBuilder.class
 com\hospital\api\dto\patient\PatientNoteDTO$PatientNoteDTOBuilder.class
 com\hospital\api\entity\TreatmentPlan.class
+com\hospital\api\dto\kiosk\KioskAutoCheckInResponse.class
 com\hospital\api\dto\patient\PatientDTO$PatientDTOBuilder.class
 com\hospital\api\dto\reassignment\SendBackRequest$SendBackRequestBuilder.class
 com\hospital\api\dto\treatment\ActiveTreatmentStageSummaryDTO.class
@@ -426,6 +438,7 @@ com\hospital\api\config\IdempotencyFilter$ContentCachingResponseWrapper$1.class
 com\hospital\api\dto\lab\SubmitLabResultRequest$SubmitLabResultRequestBuilder.class
 com\hospital\api\entity\Notification.class
 com\hospital\api\entity\PharmacyOrder.class
+com\hospital\api\service\AdminBulkUploadService.class
 com\hospital\api\dto\appointment\AppointmentDTO$AppointmentDTOBuilder.class
 com\hospital\api\dto\admin\CreateDepartmentRequest.class
 com\hospital\api\dto\casecompletion\CompleteCaseRequest.class
@@ -437,6 +450,7 @@ com\hospital\api\repository\PharmacyOrderItemRepository.class
 com\hospital\api\config\IdempotencyFilter$ContentCachingResponseWrapper.class
 com\hospital\api\entity\Payment.class
 com\hospital\api\dto\admin\UpdatePatientRequest.class
+com\hospital\api\dto\kiosk\KioskAutoCheckInRequest.class
 com\hospital\api\entity\Doctor$DoctorBuilder.class
 com\hospital\api\repository\InvoiceLineRepository.class
 com\hospital\api\repository\PatientRepository.class
@@ -452,6 +466,7 @@ com\hospital\api\dto\treatment\CreateTreatmentPlanRequest$MilestoneRequest$Miles
 com\hospital\api\dto\consent\SignConsentRequest.class
 com\hospital\api\dto\treatment\CreateTreatmentPlanRequest.class
 com\hospital\api\repository\LabTestTypeRepository.class
+com\hospital\api\config\LabReportIngestionProperties.class
 com\hospital\api\dto\timeslot\TimeSlotDTO.class
 com\hospital\api\service\NotificationService.class
 com\hospital\api\dto\patient\PatientAttachmentDTO$PatientAttachmentDTOBuilder.class

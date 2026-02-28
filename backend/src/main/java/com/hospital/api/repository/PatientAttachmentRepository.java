@@ -34,4 +34,7 @@ public interface PatientAttachmentRepository extends JpaRepository<PatientAttach
 
     @Query("SELECT pa FROM PatientAttachment pa WHERE pa.uploadedByDoctor.id = :doctorId AND pa.deletedAt IS NULL ORDER BY pa.createdAt DESC")
     Page<PatientAttachment> findByUploadedByDoctorId(@Param("doctorId") UUID doctorId, Pageable pageable);
+
+    @Query("SELECT DISTINCT pa.patient.id FROM PatientAttachment pa WHERE pa.attachmentType = :attachmentType AND pa.deletedAt IS NULL")
+    List<UUID> findDistinctPatientIdsByAttachmentType(@Param("attachmentType") String attachmentType);
 }

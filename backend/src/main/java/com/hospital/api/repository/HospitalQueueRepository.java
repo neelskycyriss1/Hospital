@@ -166,4 +166,7 @@ public interface HospitalQueueRepository extends JpaRepository<HospitalQueue, UU
 
     @Query("SELECT AVG(hq.actualWaitMinutes) FROM HospitalQueue hq WHERE hq.queueDate = :date AND hq.actualWaitMinutes IS NOT NULL")
     Double averageWaitTimeByDate(@Param("date") LocalDate date);
+
+    @Query("SELECT DISTINCT hq.patient.id FROM HospitalQueue hq WHERE hq.chiefComplaint.id = :chiefComplaintId")
+    List<UUID> findDistinctPatientIdsByChiefComplaintId(@Param("chiefComplaintId") UUID chiefComplaintId);
 }

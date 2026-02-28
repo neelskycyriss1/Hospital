@@ -7,6 +7,8 @@ import com.hospital.api.dto.doctor.DoctorDTO;
 import com.hospital.api.dto.patient.PatientDTO;
 import com.hospital.api.dto.reassignment.CaseReassignmentDTO;
 import com.hospital.api.service.AdminService;
+import com.hospital.api.service.AdminReportService;
+import com.hospital.api.service.AdminBulkUploadService;
 import com.hospital.api.service.CaseReassignmentService;
 import com.hospital.api.service.AnalyticsService;
 import com.hospital.api.service.FinancialReportService;
@@ -20,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import com.hospital.api.dto.admin.ActiveTreatmentPlanOverviewDTO;
 import java.time.LocalDate;
 import java.util.List;
@@ -34,6 +37,8 @@ import java.util.UUID;
 public class AdminController {
 
     private final AdminService adminService;
+    private final AdminReportService adminReportService;
+    private final AdminBulkUploadService adminBulkUploadService;
     private final AnalyticsService analyticsService;
     private final FinancialReportService financialReportService;
     private final HospitalSettingsService hospitalSettingsService;
@@ -468,5 +473,36 @@ public class AdminController {
             @Valid @RequestBody UpdatePatientRequest request) {
         PatientDTO patient = adminService.updatePatient(id, request);
         return ResponseEntity.ok(ApiResponse.success("Patient updated successfully", patient));
+    }
+
+    // ==================== PATIENT REPORTS ====================
+
+    @PostMapping("/patients/report")
+    @Operation(summary = "Advanced patient search/report with filters")
+    public ResponseEntity<ApiResponse<List<PatientDTO>>> getPatientReport(
+            @RequestBody AdminPatientReportRequest request) {
+        List<PatientDTO> patients = adminReportService.searchPatients(request);
+        return ResponseEntity.ok(ApiResponse.success(patients));
+    }
+
+    // ==================== BULK UPLOAD ====================
+
+    @PostMapping("/patients/bulk")
+    @Operation(summary = "Bulk upload patients from CSV file")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> bulkUploadPatients(
+            @RequestParam("file") MultipartFile file) {
+        Map<String, Object> result = adminBulkUploadService.bulkUploadPatients(file);
+        return ResponseEntity.ok(ApiResponse.success("Bulk upload completed", result));
+    }
+
+    @GetMapping("/patients/bulk/template")
+    @Operation(summary = "Get CSV template for bulk patient upload")
+    public ResponseEntity<byte[]> getBulkUploadTemplate() {
+        String csv = "firstName,lastName,email,phone,dateOfBirth,gender,bloodGroup,address,city,state,postalCode,emergencyContactName,emergencyContactPhone\n" +
+                     "John,Doe,john@example.com,9876543210,1990-01-15,MALE,O+,123 Main St,Mumbai,Maharashtra,400001,Jane Doe,9876543211\n";
+        return ResponseEntity.ok()
+                .header("Content-Type", "text/csv")
+                .header("Content-Disposition", "attachment; filename=patient_upload_template.csv")
+                .body(csv.getBytes());
     }
 }

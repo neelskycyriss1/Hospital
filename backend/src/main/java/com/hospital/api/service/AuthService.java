@@ -3,6 +3,8 @@ package com.hospital.api.service;
 import com.hospital.api.dto.auth.AuthResponse;
 import com.hospital.api.dto.auth.LoginRequest;
 import com.hospital.api.dto.auth.RegisterRequest;
+import com.hospital.api.dto.otp.SendOtpRequest;
+import com.hospital.api.dto.otp.VerifyOtpRequest;
 import com.hospital.api.entity.*;
 import com.hospital.api.enums.UserRole;
 import com.hospital.api.exception.BadRequestException;
@@ -441,6 +443,107 @@ public class AuthService {
             result.put("hasPatientProfile", patientOpt.isPresent());
         }
         
+        return result;
+    }
+
+    /**
+     * Request password reset: send OTP to the staff user's registered phone.
+     * Only staff (Doctor, Admin, Lab Technician) can reset password via OTP.
+     * Returns success with masked phone even when user not found (avoid enumeration).
+     */
+    @Transactional
+    public Map<String, Object> requestPasswordReset(String email) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("message", "If this email is registered for staff access, an OTP has been sent to your registered phone number.");
+
+        var userOpt = userRepository.findActiveByEmail(email);
+        if (userOpt.isEmpty()) {
+            return result;
+        }
+        User user = userOpt.get();
+        if (user.getRole() == UserRole.PATIENT) {
+            return result;
+        }
+        String phone = user.getPhone();
+        if (phone == null || phone.isBlank()) {
+            result.put("message", "No phone number registered for this account. Please contact admin.");
+            return result;
+        }
+        try {
+            String digitsOnly = phone.replaceAll("[^0-9]", "");
+            if (digitsOnly.length() > 10) {
+                digitsOnly = digitsOnly.substring(digitsOnly.length() - 10);
+            }
+            otpService.sendOtp(new SendOtpRequest(digitsOnly));
+            String masked = phone.length() > 4
+                    ? "****" + phone.substring(phone.length() - 4)
+                    : "****";
+            result.put("maskedPhone", masked);
+            result.put("message", "OTP sent to your registered phone ending with " + masked);
+        } catch (Exception e) {
+            log.warn("Failed to send reset OTP for email {}: {}", email, e.getMessage());
+            result.put("message", "Unable to send OTP. Please try again or contact admin.");
+        }
+        return result;
+    }
+
+    /**
+     * Verify OTP for password reset. Returns verification token on success.
+     */
+    @Transactional
+    public Map<String, Object> verifyResetOtp(String email, String otp) {
+        User user = userRepository.findActiveByEmail(email)
+                .orElseThrow(() -> new BadRequestException("Invalid or expired request. Please start again from Forgot password."));
+        if (user.getRole() == UserRole.PATIENT) {
+            throw new BadRequestException("Password reset is for staff accounts only. Patients use OTP login.");
+        }
+        String phone = user.getPhone();
+        if (phone == null || phone.isBlank()) {
+            throw new BadRequestException("No phone number registered for this account.");
+        }
+        String digitsOnly = phone.replaceAll("[^0-9]", "");
+        if (digitsOnly.length() > 10) {
+            digitsOnly = digitsOnly.substring(digitsOnly.length() - 10);
+        }
+        var verifyResponse = otpService.verifyOtp(new VerifyOtpRequest(digitsOnly, otp));
+        if (!verifyResponse.success() || verifyResponse.verificationToken() == null) {
+            throw new BadRequestException(verifyResponse.message() != null ? verifyResponse.message() : "Invalid OTP. Please try again.");
+        }
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("verificationToken", verifyResponse.verificationToken());
+        result.put("message", "Verified. You can now set a new password.");
+        return result;
+    }
+
+    /**
+     * Reset password using the verification token from OTP verification.
+     */
+    @Transactional
+    public Map<String, Object> resetPassword(String email, String verificationToken, String newPassword) {
+        User user = userRepository.findActiveByEmail(email)
+                .orElseThrow(() -> new BadRequestException("Invalid or expired request. Please start again from Forgot password."));
+        if (user.getRole() == UserRole.PATIENT) {
+            throw new BadRequestException("Password reset is for staff accounts only.");
+        }
+        String phone = user.getPhone();
+        if (phone == null || phone.isBlank()) {
+            throw new BadRequestException("No phone number registered for this account.");
+        }
+        String digitsOnly = phone.replaceAll("[^0-9]", "");
+        if (digitsOnly.length() > 10) {
+            digitsOnly = digitsOnly.substring(digitsOnly.length() - 10);
+        }
+        if (!otpService.validateVerificationToken(verificationToken, digitsOnly)) {
+            throw new BadRequestException("Invalid or expired verification. Please complete OTP verification again.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        log.info("Password reset completed for user: {}", email);
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("message", "Password reset successfully. You can now sign in with your new password.");
         return result;
     }
 }

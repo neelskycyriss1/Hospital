@@ -96,6 +96,8 @@ export interface Patient {
   state?: string;
   postalCode?: string;
   medicalRecordNumber?: string;
+  allergies?: string;
+  chronicConditions?: string;
 }
 
 export interface ChiefComplaint {
@@ -377,6 +379,33 @@ export const adminService = {
     const response = await api.get<ApiResponse<ActiveTreatmentPlanOverview[]>>('/admin/treatment-plans/overview');
     return response.data.data;
   },
+
+  // Patient Reports
+  async searchPatients(filters: AdminPatientReportRequest): Promise<Patient[]> {
+    const response = await api.post<ApiResponse<Patient[]>>('/admin/patients/report', filters);
+    return response.data.data;
+  },
+
+  // Bulk Upload
+  async bulkUploadPatients(file: File): Promise<BulkUploadResult> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await api.post<ApiResponse<BulkUploadResult>>('/admin/patients/bulk', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data.data;
+  },
+
+  async downloadBulkTemplate(): Promise<void> {
+    const response = await api.get('/admin/patients/bulk/template', { responseType: 'blob' });
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'patient_upload_template.csv');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  },
 };
 
 // Additional Types for Admin Service
@@ -533,4 +562,26 @@ export interface UpdatePatientRequest {
   chronicConditions?: string;
   email?: string;
   phone?: string;
+}
+
+export interface AdminPatientReportRequest {
+  activeTreatmentPlanOnly?: boolean;
+  labTestTypeId?: string;
+  attachmentType?: string;
+  search?: string;
+  gender?: string;
+  departmentId?: string;
+  doctorId?: string;
+  addressLike?: string;
+  chronicConditionsLike?: string;
+  treatmentPlanTemplateId?: string;
+  currentStageIndex?: number;
+  chiefComplaintId?: string;
+}
+
+export interface BulkUploadResult {
+  totalRows: number;
+  successCount: number;
+  failedCount: number;
+  errors: string[];
 }

@@ -25,6 +25,9 @@ import {
   ChevronDoubleRightIcon,
   XMarkIcon,
   ShieldCheckIcon,
+  MagnifyingGlassIcon,
+  ArrowUpTrayIcon,
+  QrCodeIcon,
 } from '@heroicons/react/24/outline';
 import { useAuthStore, useUser, useUserRole, isPatient, isDoctor, isLabTechnician, isAdmin } from '../../context/authStore';
 import { useFeatureConfigStore } from '../../context/featureConfigStore';
@@ -87,6 +90,9 @@ const getNavigationItems = (
       { name: 'Lab Tests', href: '/admin/lab-tests', icon: BeakerIcon, feature: 'lab' },
       { name: 'Chief Complaints', href: '/admin/chief-complaints', icon: DocumentTextIcon },
 
+      { name: 'Patient Reports', href: '/admin/patient-reports', icon: MagnifyingGlassIcon },
+      { name: 'Bulk Upload', href: '/admin/bulk-upload', icon: ArrowUpTrayIcon },
+      { name: 'QR Code / Kiosk', href: '/admin/qr-generator', icon: QrCodeIcon },
       { name: 'Roles', href: '/admin/roles', icon: ShieldCheckIcon },
       { name: 'Settings', href: '/admin/settings', icon: Cog6ToothIcon },
     ];

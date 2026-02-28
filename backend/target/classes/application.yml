@@ -104,6 +104,20 @@ app:
     requests-per-minute: 120
   session:
     timeout-minutes: 30
+  lab-report-ingestion:
+    enabled: ${LAB_INGESTION_ENABLED:false}
+    interval-ms: ${LAB_INGESTION_INTERVAL_MS:300000}
+    input-path: ${LAB_INGESTION_INPUT_PATH:./lab-inbox}
+    archive-path: ${LAB_INGESTION_ARCHIVE_PATH:./lab-archive}
+    error-path: ${LAB_INGESTION_ERROR_PATH:./lab-error}
+    allowed-extensions:
+      - .pdf
+      - .jpg
+      - .jpeg
+      - .png
+      - .tiff
+    naming-pattern: "([A-Za-z0-9_-]+)_.*"
+    min-file-age-ms: 2000
 
 # Twilio Configuration for OTP SMS and WhatsApp
 twilio:

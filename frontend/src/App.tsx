@@ -10,6 +10,7 @@ import AuthLayout from './components/layout/AuthLayout';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import VerifyPhonePage from './pages/auth/VerifyPhonePage';
+import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 
 // Patient Pages
 import PatientDashboard from './pages/patient/Dashboard';
@@ -47,6 +48,12 @@ import PharmacyManagement from './pages/admin/PharmacyManagement';
 import InvoiceManagement from './pages/admin/InvoiceManagement';
 import RoleManagement from './pages/admin/RoleManagement';
 import AdminPatientProfilePage from './pages/admin/AdminPatientProfilePage';
+import AdminReportsPage from './pages/admin/AdminReportsPage';
+import BulkUploadPage from './pages/admin/BulkUploadPage';
+import AdminQRGeneratorPage from './pages/admin/AdminQRGeneratorPage';
+
+// Kiosk Pages
+import KioskPage from './pages/kiosk/KioskPage';
 
 // Lab Technician Pages
 import LabDashboard from './pages/lab/Dashboard';
@@ -116,6 +123,7 @@ function App() {
       <Route path="/case-file/:token" element={<CaseFileViewer />} />
       <Route path="/lcd" element={<LcdQueueDisplay />} />
       <Route path="/lcd/:departmentId" element={<LcdQueueDisplay />} />
+      <Route path="/kiosk" element={<KioskPage />} />
 
       {/* Auth Routes */}
       <Route element={<AuthLayout />}>
@@ -130,6 +138,10 @@ function App() {
         <Route
           path="/register"
           element={isAuthenticated ? <RoleBasedRedirect /> : <RegisterPage />}
+        />
+        <Route
+          path="/forgot-password"
+          element={isAuthenticated ? <RoleBasedRedirect /> : <ForgotPasswordPage />}
         />
       </Route>
 
@@ -390,6 +402,30 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
               <RoleManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/patient-reports"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
+              <AdminReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/bulk-upload"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
+              <BulkUploadPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/qr-generator"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
+              <AdminQRGeneratorPage />
             </ProtectedRoute>
           }
         />

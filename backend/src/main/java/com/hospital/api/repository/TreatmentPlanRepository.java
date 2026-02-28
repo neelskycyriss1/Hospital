@@ -40,4 +40,13 @@ public interface TreatmentPlanRepository extends JpaRepository<TreatmentPlan, UU
            "LEFT JOIN FETCH tp.milestones " +
            "WHERE tp.status = 'ACTIVE' AND tp.deletedAt IS NULL ORDER BY tp.startDate DESC")
     List<TreatmentPlan> findAllActiveForAdmin();
+
+    @Query("SELECT DISTINCT tp.patient.id FROM TreatmentPlan tp WHERE tp.status = 'ACTIVE' AND tp.deletedAt IS NULL")
+    List<UUID> findDistinctPatientIdsWithActivePlans();
+
+    @Query("SELECT DISTINCT tp.patient.id FROM TreatmentPlan tp WHERE tp.status = 'ACTIVE' AND tp.deletedAt IS NULL AND tp.planName = :planName")
+    List<UUID> findDistinctPatientIdsByActivePlanName(@Param("planName") String planName);
+
+    @Query("SELECT tp FROM TreatmentPlan tp LEFT JOIN FETCH tp.milestones WHERE tp.status = 'ACTIVE' AND tp.deletedAt IS NULL AND tp.planName = :planName")
+    List<TreatmentPlan> findActivePlansWithMilestonesByPlanName(@Param("planName") String planName);
 }

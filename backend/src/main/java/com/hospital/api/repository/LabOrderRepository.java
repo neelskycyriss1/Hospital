@@ -85,4 +85,8 @@ public interface LabOrderRepository extends JpaRepository<LabOrder, UUID> {
 
     @Query("SELECT COUNT(lo) FROM LabOrder lo WHERE lo.status IN ('ORDERED', 'SAMPLE_COLLECTED', 'IN_PROGRESS')")
     long countPendingOrders();
+
+    /** Distinct patient IDs who have a lab order containing the given test type (optionally in non-completed status). */
+    @Query("SELECT DISTINCT lo.patient.id FROM LabOrder lo JOIN lo.items i WHERE i.labTestType.id = :labTestTypeId AND lo.status IN ('ORDERED', 'SAMPLE_COLLECTED', 'IN_PROGRESS', 'COMPLETED')")
+    List<UUID> findDistinctPatientIdsByLabTestTypeId(@Param("labTestTypeId") UUID labTestTypeId);
 }
