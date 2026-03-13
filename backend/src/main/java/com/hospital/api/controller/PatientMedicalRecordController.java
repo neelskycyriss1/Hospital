@@ -17,6 +17,7 @@ import com.hospital.api.service.AdminService;
 import com.hospital.api.service.DepartmentTreatmentPlanService;
 import com.hospital.api.service.DoctorService;
 import com.hospital.api.service.PatientMedicalRecordService;
+import com.hospital.api.service.PatientCardService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -52,6 +53,7 @@ import java.util.UUID;
 public class PatientMedicalRecordController {
 
     private final PatientMedicalRecordService medicalRecordService;
+    private final PatientCardService patientCardService;
     private final DoctorService doctorService;
     private final DepartmentTreatmentPlanService departmentTreatmentPlanService;
     private final com.hospital.api.service.AppointmentService appointmentService;
@@ -108,6 +110,23 @@ public class PatientMedicalRecordController {
     public ResponseEntity<ApiResponse<PatientFullProfileDTO>> getPatientFullProfile(@PathVariable UUID patientId) {
         PatientFullProfileDTO profile = medicalRecordService.getPatientFullProfile(patientId);
         return ResponseEntity.ok(ApiResponse.success(profile));
+    }
+
+    @GetMapping("/{patientId}/patient-card")
+    @Operation(summary = "Get saved patient card content (drawing/typed)")
+    @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<String>> getPatientCard(@PathVariable UUID patientId) {
+        return ResponseEntity.ok(ApiResponse.success(patientCardService.getCardContent(patientId).orElse(null)));
+    }
+
+    @PutMapping("/{patientId}/patient-card")
+    @Operation(summary = "Save patient card content (drawing/typed)")
+    @PreAuthorize("hasRole('DOCTOR') or hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> savePatientCard(
+            @PathVariable UUID patientId,
+            @RequestBody PatientCardSaveRequest request) {
+        patientCardService.saveCardContent(patientId, request.getContent() != null ? request.getContent() : "");
+        return ResponseEntity.ok(ApiResponse.success(null));
     }
 
     // ==================== Consultation History ====================

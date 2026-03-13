@@ -34,6 +34,7 @@ C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\entity\Admin.jav
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\controller\ConfigController.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\repository\PharmacyOrderRepository.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\controller\LabOrderController.java
+C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\patient\PatientCardSaveRequest.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\reassignment\ReassignCaseRequest.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\controller\PublicCaseFileController.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\treatment\CreateTreatmentPlanRequest.java
@@ -48,6 +49,7 @@ C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\patient\Doct
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\service\DepartmentTreatmentPlanService.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\walkin\WalkInRequest.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\exception\ConflictException.java
+C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\repository\PatientCardDataRepository.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\config\RequestLoggingConfig.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\family\CreateFamilyLinkRequest.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\service\SetupService.java
@@ -227,6 +229,7 @@ C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\setup\ChiefC
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\walkin\WalkInRegistrationRequest.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\exception\UnauthorizedException.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\entity\DoctorTimeOff.java
+C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\service\PatientCardService.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\setup\SetupStep3Request.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\queue\QueueEntryDTO.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\entity\Invoice.java
@@ -269,6 +272,7 @@ C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\repository\Acces
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\case\CaseCompletionResponse.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\repository\NotificationRepository.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\entity\BaseEntity.java
+C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\config\JpaAuditingConfig.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\entity\Patient.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\exception\BadRequestException.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\repository\HospitalQueueRepository.java
@@ -299,6 +303,7 @@ C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\service\CaseReas
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\admin\CreateChiefComplaintRequest.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\consent\PatientConsentDTO.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\dto\exit\CreateExitSummaryRequest.java
+C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\entity\PatientCardData.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\controller\WalkInController.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\entity\HospitalQueue.java
 C:\Users\Harsha\Hospital\backend\src\main\java\com\hospital\api\service\IOtpService.java

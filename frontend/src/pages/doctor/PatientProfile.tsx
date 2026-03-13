@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
+import PatientCardBook from '../patient/PatientCard';
+
 import {
   UserIcon,
   ArrowLeftIcon,
@@ -46,8 +48,7 @@ import PatientTreatmentPlansTab from './tabs/PatientTreatmentPlansTab';
 import PatientDischargeSummariesTab from './tabs/PatientDischargeSummariesTab';
 import PatientLabResultsTab from './tabs/PatientLabResultsTab';
 
-type TabType = 'overview' | 'consultations' | 'notes' | 'attachments' | 'prescriptions' | 'lab-results' | 'treatment-plans' | 'discharge';
-
+type TabType = 'overview' | 'consultations' | 'notes' | 'attachments' | 'prescriptions' | 'lab-results' | 'treatment-plans' | 'discharge' | 'patient-card';
 interface PatientProfileProps {
   patientIdOverride?: string;
   embedInTab?: boolean;
@@ -335,6 +336,7 @@ export default function PatientProfile({ patientIdOverride, embedInTab, onClose 
     { id: 'lab-results' as TabType, label: 'Lab Results', icon: BeakerIcon },
     { id: 'treatment-plans' as TabType, label: 'Treatment Plans', icon: ClipboardDocumentListIcon },
     { id: 'discharge' as TabType, label: 'Discharge', icon: CalendarDaysIcon },
+    { id: 'patient-card' as TabType, label: 'Patient Card', icon: DocumentTextIcon },
   ];
 
   if (loading) {
@@ -706,6 +708,11 @@ export default function PatientProfile({ patientIdOverride, embedInTab, onClose 
               triggerOpenForm={triggerOpenForm.discharge}
               onFormOpened={() => setTriggerOpenForm((p) => ({ ...p, discharge: false }))}
             />
+          </div>
+        )}
+        {activeTab === 'patient-card' && patientId && (
+          <div className="space-y-4">
+            <PatientCardBook patientId={patientId} profile={profile} />
           </div>
         )}
       </div>

@@ -35,6 +35,15 @@ export const patientMedicalRecordService = {
     return response.data.data;
   },
 
+  // Patient Card (drawing/typed content)
+  getPatientCard: async (patientId: string): Promise<string | null> => {
+    const response = await api.get<ApiResponse<string | null>>(`/doctor/patients/${patientId}/patient-card`);
+    return response.data.data ?? null;
+  },
+  savePatientCard: async (patientId: string, content: string): Promise<void> => {
+    await api.put<ApiResponse<void>>(`/doctor/patients/${patientId}/patient-card`, { content });
+  },
+
   // Reassign patient to another doctor (same department) – doctor self-reassign
   reassignPatient: async (payload: { patientId: string; toDoctorId: string; reason?: string; moveUpcomingAppointments?: boolean }): Promise<void> => {
     await api.post<ApiResponse<void>>('/doctor/patients/reassign', payload);

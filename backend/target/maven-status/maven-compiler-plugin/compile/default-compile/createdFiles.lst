@@ -224,6 +224,7 @@ com\hospital\api\dto\payment\PaymentDTO.class
 com\hospital\api\dto\kiosk\KioskCheckInRequest.class
 com\hospital\api\dto\doctor\DoctorDTO.class
 com\hospital\api\controller\KioskController.class
+com\hospital\api\config\JpaAuditingConfig.class
 com\hospital\api\dto\treatment\ActiveTreatmentStageSummaryDTO$ActiveTreatmentStageSummaryDTOBuilder.class
 com\hospital\api\HospitalApiApplication.class
 com\hospital\api\dto\otp\OtpResponse.class
@@ -244,8 +245,10 @@ com\hospital\api\entity\Invoice.class
 com\hospital\api\service\LabOrderService.class
 com\hospital\api\dto\consent\CreateConsentFormRequest$CreateConsentFormRequestBuilder.class
 com\hospital\api\service\payment\PaymentVerifyResponse$PaymentVerifyResponseBuilder.class
+com\hospital\api\service\PatientCardService.class
 com\hospital\api\dto\admin\LabTestTypeDTO$LabTestTypeDTOBuilder.class
 com\hospital\api\dto\common\PageResponse$PageResponseBuilder.class
+com\hospital\api\entity\PatientCardData$PatientCardDataBuilder.class
 com\hospital\api\dto\walkin\WalkInResponse.class
 com\hospital\api\dto\pharmacy\OrderItemInput.class
 com\hospital\api\service\ArrearsService.class
@@ -283,6 +286,7 @@ com\hospital\api\entity\AccessAuditLog.class
 com\hospital\api\dto\auth\LoginRequest.class
 com\hospital\api\service\AnalyticsService.class
 com\hospital\api\enums\LabOrderStatus.class
+com\hospital\api\entity\PatientCardData.class
 com\hospital\api\dto\auth\ForgotPasswordRequest.class
 com\hospital\api\dto\pharmacy\PharmacyOrderItemDTO$PharmacyOrderItemDTOBuilder.class
 com\hospital\api\entity\CaseFileToken.class
@@ -436,6 +440,7 @@ com\hospital\api\entity\Patient.class
 com\hospital\api\entity\HospitalQueue$HospitalQueueBuilder.class
 com\hospital\api\config\IdempotencyFilter$ContentCachingResponseWrapper$1.class
 com\hospital\api\dto\lab\SubmitLabResultRequest$SubmitLabResultRequestBuilder.class
+com\hospital\api\dto\patient\PatientCardSaveRequest.class
 com\hospital\api\entity\Notification.class
 com\hospital\api\entity\PharmacyOrder.class
 com\hospital\api\service\AdminBulkUploadService.class
@@ -460,6 +465,7 @@ com\hospital\api\dto\treatment\UpdateMilestoneRequest.class
 com\hospital\api\dto\consent\CreateConsentFormRequest.class
 com\hospital\api\dto\admin\CreateTreatmentTemplateRequest$CreateTreatmentTemplateRequestBuilder.class
 com\hospital\api\entity\LabTestType.class
+com\hospital\api\repository\PatientCardDataRepository.class
 com\hospital\api\dto\exit\ExitSummaryDTO$ExitSummaryDTOBuilder.class
 com\hospital\api\dto\lcd\LcdDisplayDTO$LcdDisplayDTOBuilder.class
 com\hospital\api\dto\treatment\CreateTreatmentPlanRequest$MilestoneRequest$MilestoneRequestBuilder.class

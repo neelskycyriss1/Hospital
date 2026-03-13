@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.hospital.api.controller.PatientCardApiTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 2.356 s -- in com.hospital.api.controller.PatientCardApiTest
