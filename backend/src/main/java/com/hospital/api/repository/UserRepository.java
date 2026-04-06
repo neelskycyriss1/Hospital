@@ -25,6 +25,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByPhone(String phone);
 
+    boolean existsByPhoneAndRole(String phone, UserRole role);
+
     @Query("SELECT u FROM User u WHERE u.deletedAt IS NULL AND u.email = :email")
     Optional<User> findActiveByEmail(@Param("email") String email);
 

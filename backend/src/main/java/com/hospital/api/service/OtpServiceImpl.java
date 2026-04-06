@@ -4,6 +4,7 @@ import com.hospital.api.dto.otp.OtpResponse;
 import com.hospital.api.dto.otp.SendOtpRequest;
 import com.hospital.api.dto.otp.VerifyOtpRequest;
 import com.hospital.api.entity.OtpVerification;
+import com.hospital.api.enums.UserRole;
 import com.hospital.api.exception.BadRequestException;
 import com.hospital.api.repository.OtpVerificationRepository;
 import com.hospital.api.repository.UserRepository;
@@ -129,8 +130,8 @@ public class OtpServiceImpl implements IOtpService {
         // Generate verification token
         String verificationToken = generateVerificationToken(phoneNumber);
 
-        // Check if phone belongs to an existing patient
-        boolean isExistingPatient = userRepository.existsByPhone(phoneNumber);
+        // Check if phone belongs to an existing PATIENT user specifically (not staff)
+        boolean isExistingPatient = userRepository.existsByPhoneAndRole(phoneNumber, UserRole.PATIENT);
 
         log.info("OTP verified successfully for phone {} (existing patient: {})", 
                 maskPhoneNumber(phoneNumber), isExistingPatient);

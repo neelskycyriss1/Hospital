@@ -39,10 +39,16 @@ public class NotificationService {
     private final PatientRepository patientRepository;
 
     @Async
-    @Transactional
-    public void sendAppointmentConfirmation(Appointment appointment) {
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void sendAppointmentConfirmation(UUID appointmentId) {
+        Appointment appointment = appointmentRepository.findByIdWithPatientUserAndDoctor(appointmentId).orElse(null);
+        if (appointment == null) {
+            log.warn("Cannot send confirmation notification: appointment {} not found", appointmentId);
+            return;
+        }
+
         User user = appointment.getPatient().getUser();
-        
+
         Map<String, Object> data = new HashMap<>();
         data.put("appointmentId", appointment.getId().toString());
         data.put("doctorName", appointment.getDoctor().getFullName());
@@ -67,10 +73,16 @@ public class NotificationService {
     }
 
     @Async
-    @Transactional
-    public void sendAppointmentCancellation(Appointment appointment) {
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void sendAppointmentCancellation(UUID appointmentId) {
+        Appointment appointment = appointmentRepository.findByIdWithPatientUserAndDoctor(appointmentId).orElse(null);
+        if (appointment == null) {
+            log.warn("Cannot send cancellation notification: appointment {} not found", appointmentId);
+            return;
+        }
+
         User user = appointment.getPatient().getUser();
-        
+
         Map<String, Object> data = new HashMap<>();
         data.put("appointmentId", appointment.getId().toString());
 

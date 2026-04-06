@@ -2,126 +2,150 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { patientService } from '../../services/patientService';
 import { TreatmentPlan, TreatmentPlanMilestone } from '../../types';
-import Card from '../../components/common/Card';
-import Badge from '../../components/common/Badge';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
-import {
-  ClipboardDocumentListIcon,
-  CalendarIcon,
-  UserIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  FlagIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-} from '@heroicons/react/24/outline';
+import { C } from '../../utils/uiConstants';
+import Icon from '../../components/ui/Icon';
+import RichButton from '../../components/ui/RichButton';
+import RichCard from '../../components/ui/RichCard';
+import { Badge, StatCard, EmptyState } from '../../components/ui/SharedUI';
 
-const getStatusBadge = (status: string) => {
+const getPlanStatusBadge = (status: string) => {
   switch (status.toUpperCase()) {
-    case 'ACTIVE':
-      return <Badge variant="success">Active</Badge>;
-    case 'COMPLETED':
-      return <Badge variant="info">Completed</Badge>;
-    case 'ON_HOLD':
-      return <Badge variant="warning">On Hold</Badge>;
-    case 'CANCELLED':
-      return <Badge variant="danger">Cancelled</Badge>;
-    default:
-      return <Badge variant="gray">{status}</Badge>;
+    case 'ACTIVE': return { label: 'Active', bg: '#D1FAE5', color: '#065F46' };
+    case 'COMPLETED': return { label: 'Completed', bg: '#DBEAFE', color: '#1D4ED8' };
+    case 'ON_HOLD': return { label: 'On Hold', bg: '#FEF3C7', color: '#92400E' };
+    case 'CANCELLED': return { label: 'Cancelled', bg: '#FEE2E2', color: '#991B1B' };
+    default: return { label: status, bg: '#F1F5F9', color: '#475569' };
   }
 };
 
-const getMilestoneStatusBadge = (status: string) => {
+const getMilestoneStyle = (status: string) => {
   switch (status.toUpperCase()) {
-    case 'PENDING':
-      return <Badge variant="warning" size="sm">Pending</Badge>;
-    case 'IN_PROGRESS':
-      return <Badge variant="info" size="sm">In Progress</Badge>;
-    case 'COMPLETED':
-      return <Badge variant="success" size="sm">Completed</Badge>;
-    case 'SKIPPED':
-      return <Badge variant="gray" size="sm">Skipped</Badge>;
-    default:
-      return <Badge variant="gray" size="sm">{status}</Badge>;
+    case 'COMPLETED': return { bg: '#D1FAE5', color: '#065F46', icon: 'check' as const };
+    case 'IN_PROGRESS': return { bg: '#DBEAFE', color: '#1D4ED8', icon: 'clock' as const };
+    case 'SKIPPED': return { bg: '#F1F5F9', color: '#64748B', icon: 'x' as const };
+    default: return { bg: '#FEF3C7', color: '#92400E', icon: 'clock' as const };
   }
 };
 
-const MilestoneTimeline = ({ milestones }: { milestones: TreatmentPlanMilestone[] }) => {
-  const sortedMilestones = [...milestones].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
-  
+const getTopStripGradient = (status: string) => {
+  switch (status.toUpperCase()) {
+    case 'ACTIVE': return 'linear-gradient(135deg, #1E40AF, #3B82F6)';
+    case 'COMPLETED': return 'linear-gradient(135deg, #059669, #10B981)';
+    default: return 'linear-gradient(135deg, #D97706, #F59E0B)';
+  }
+};
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function MilestoneTimeline({ milestones }: { milestones: TreatmentPlanMilestone[] }) {
+  const sorted = [...milestones].sort((a, b) => a.sequenceOrder - b.sequenceOrder);
+
   return (
-    <div className="mt-4">
-      <h4 className="text-sm font-medium text-gray-900 mb-3">Treatment Stages</h4>
-      <div className="relative">
-        {sortedMilestones.map((milestone, index) => (
-          <div key={milestone.id} className="relative pb-6 last:pb-0">
-            {/* Connecting line */}
-            {index < sortedMilestones.length - 1 && (
-              <span
-                className={`absolute top-5 left-3 -ml-px h-full w-0.5 ${
-                  milestone.status === 'COMPLETED' ? 'bg-green-500' : 'bg-gray-200'
-                }`}
-                aria-hidden="true"
-              />
-            )}
-            <div className="relative flex items-start">
-              {/* Status icon */}
-              <span className="flex h-6 w-6 items-center justify-center">
-                {milestone.status === 'COMPLETED' ? (
-                  <CheckCircleIcon className="h-6 w-6 text-green-500" />
-                ) : milestone.status === 'IN_PROGRESS' ? (
-                  <div className="h-4 w-4 rounded-full bg-blue-500 border-2 border-white animate-pulse" />
-                ) : (
-                  <div className="h-3 w-3 rounded-full bg-gray-300 border-2 border-white" />
+    <div style={{ marginTop: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+        <Icon name="appointments" size={16} color={C.primary} />
+        <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.text }}>Milestones</h4>
+      </div>
+      <div style={{ position: 'relative', paddingLeft: 24 }}>
+        {/* Vertical timeline line */}
+        <div
+          style={{
+            position: 'absolute', left: 9, top: 6, bottom: 6,
+            width: 2, background: C.border, borderRadius: 1,
+          }}
+        />
+        {sorted.map((ms, idx) => {
+          const msStyle = getMilestoneStyle(ms.status);
+          return (
+            <div key={ms.id} style={{ position: 'relative', paddingBottom: idx < sorted.length - 1 ? 20 : 0 }}>
+              {/* Dot */}
+              <div
+                style={{
+                  position: 'absolute', left: -18, top: 4,
+                  width: 14, height: 14, borderRadius: '50%',
+                  background: msStyle.bg,
+                  border: `2px solid ${msStyle.color}`,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  zIndex: 1,
+                }}
+              >
+                {ms.status === 'COMPLETED' && (
+                  <Icon name="check" size={8} color={msStyle.color} />
                 )}
-              </span>
-              <div className="ml-4 min-w-0 flex-1">
-                <div className="flex items-center justify-between">
-                  <p className={`text-sm font-medium ${
-                    milestone.status === 'COMPLETED' ? 'text-gray-500' : 'text-gray-900'
-                  }`}>
-                    {milestone.milestoneName}
+                {ms.status === 'IN_PROGRESS' && (
+                  <div style={{ width: 5, height: 5, borderRadius: '50%', background: msStyle.color }} />
+                )}
+              </div>
+
+              <div
+                style={{
+                  background: '#fff',
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 12,
+                  padding: '12px 16px',
+                  borderLeft: `3px solid ${msStyle.color}`,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                  <p
+                    style={{
+                      margin: 0, fontSize: 13, fontWeight: 700,
+                      color: ms.status === 'COMPLETED' ? C.textMuted : C.text,
+                      textDecoration: ms.status === 'SKIPPED' ? 'line-through' : undefined,
+                    }}
+                  >
+                    {ms.milestoneName}
                   </p>
-                  {getMilestoneStatusBadge(milestone.status)}
+                  <Badge bg={msStyle.bg} color={msStyle.color}>{ms.status.replace('_', ' ')}</Badge>
                 </div>
-                {milestone.description && (
-                  <p className="mt-1 text-sm text-gray-500">{milestone.description}</p>
+
+                {ms.description && (
+                  <p style={{ margin: '6px 0 0', fontSize: 12, color: C.textMuted, lineHeight: 1.5 }}>
+                    {ms.description}
+                  </p>
                 )}
-                <div className="mt-1 flex items-center space-x-4 text-xs text-gray-400">
-                  {milestone.targetDate && (
-                    <span className="flex items-center">
-                      <CalendarIcon className="h-3 w-3 mr-1" />
-                      Target: {new Date(milestone.targetDate).toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
+
+                <div style={{ display: 'flex', gap: 12, marginTop: 8, flexWrap: 'wrap' }}>
+                  {ms.targetDate && (
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#94A3B8', fontWeight: 500 }}>
+                      <Icon name="calendar" size={11} color="#94A3B8" />
+                      Target: {formatDate(ms.targetDate)}
                     </span>
                   )}
-                  {milestone.completedDate && (
-                    <span className="flex items-center text-green-600">
-                      <CheckCircleIcon className="h-3 w-3 mr-1" />
-                      Completed: {new Date(milestone.completedDate).toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
+                  {ms.completedDate && (
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: C.success, fontWeight: 500 }}>
+                      <Icon name="check" size={11} color={C.success} />
+                      Completed: {formatDate(ms.completedDate)}
                     </span>
                   )}
                 </div>
-                {milestone.notes && (
-                  <p className="mt-2 text-xs text-gray-500 bg-gray-50 p-2 rounded">
-                    {milestone.notes}
+
+                {ms.notes && (
+                  <p
+                    style={{
+                      margin: '8px 0 0',
+                      fontSize: 11,
+                      color: C.textMuted,
+                      background: C.bg,
+                      padding: '8px 10px',
+                      borderRadius: 8,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {ms.notes}
                   </p>
                 )}
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
-};
+}
 
 export default function MyTreatmentPlans() {
   const [treatmentPlans, setTreatmentPlans] = useState<TreatmentPlan[]>([]);
@@ -159,228 +183,349 @@ export default function MyTreatmentPlans() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 300 }}>
         <LoadingSpinner size="lg" />
       </div>
     );
   }
 
+  const filters: { key: typeof filter; label: string }[] = [
+    { key: 'all', label: 'All' },
+    { key: 'active', label: 'Active' },
+    { key: 'completed', label: 'Completed' },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">My Treatment Plans</h1>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* ── Header ────────────────────────────────────────── */}
+      <div>
+        <h1 style={{ margin: 0, fontSize: 'clamp(20px, 3vw, 26px)', fontWeight: 800, color: C.text }}>
+          Treatment Plans
+        </h1>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: C.textMuted, fontWeight: 500 }}>
+          Track your treatment progress and milestones
+        </p>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-green-50 to-green-100">
-          <div className="flex items-center">
-            <div className="p-3 bg-green-200 rounded-lg">
-              <ClockIcon className="h-6 w-6 text-green-700" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm text-green-700">Active Plans</p>
-              <p className="text-2xl font-bold text-green-800">{activePlans}</p>
-            </div>
-          </div>
-        </Card>
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100">
-          <div className="flex items-center">
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <CheckCircleIcon className="h-6 w-6 text-blue-700" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm text-blue-700">Completed</p>
-              <p className="text-2xl font-bold text-blue-800">{completedPlans}</p>
-            </div>
-          </div>
-        </Card>
-        <Card className="bg-gradient-to-br from-purple-50 to-purple-100">
-          <div className="flex items-center">
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <ClipboardDocumentListIcon className="h-6 w-6 text-purple-700" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm text-purple-700">Total Plans</p>
-              <p className="text-2xl font-bold text-purple-800">{treatmentPlans.length}</p>
-            </div>
-          </div>
-        </Card>
+      {/* ── Stats Row ─────────────────────────────────────── */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+        <StatCard label="Active Plans" value={activePlans} iconName="activity" color={C.success} bg="#D1FAE5" />
+        <StatCard label="Completed" value={completedPlans} iconName="check" color={C.primary} bg="#DBEAFE" />
+        <StatCard label="Total Plans" value={treatmentPlans.length} iconName="treatment" color={C.purple} bg="#EDE9FE" />
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex space-x-2 border-b border-gray-200 pb-2">
-        <button
-          onClick={() => { setFilter('all'); setPage(0); }}
-          className={`px-4 py-2 text-sm font-medium rounded-t-lg ${
-            filter === 'all'
-              ? 'bg-blue-100 text-blue-700 border-b-2 border-blue-600'
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          All
-        </button>
-        <button
-          onClick={() => { setFilter('active'); setPage(0); }}
-          className={`px-4 py-2 text-sm font-medium rounded-t-lg ${
-            filter === 'active'
-              ? 'bg-green-100 text-green-700 border-b-2 border-green-600'
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          Active
-        </button>
-        <button
-          onClick={() => { setFilter('completed'); setPage(0); }}
-          className={`px-4 py-2 text-sm font-medium rounded-t-lg ${
-            filter === 'completed'
-              ? 'bg-blue-100 text-blue-700 border-b-2 border-blue-600'
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          Completed
-        </button>
+      {/* ── Filter Tabs ───────────────────────────────────── */}
+      <div style={{ display: 'flex', gap: 8 }}>
+        {filters.map(f => {
+          const isActive = filter === f.key;
+          return (
+            <button
+              key={f.key}
+              onClick={() => { setFilter(f.key); setPage(0); }}
+              style={{
+                padding: '8px 20px',
+                borderRadius: 20,
+                fontSize: 13,
+                fontWeight: 700,
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'all .18s',
+                background: isActive
+                  ? `linear-gradient(135deg, ${C.primary}, ${C.primaryMid})`
+                  : '#fff',
+                color: isActive ? '#fff' : C.textMuted,
+                boxShadow: isActive
+                  ? '0 4px 14px rgba(30,64,175,.25)'
+                  : `0 1px 4px rgba(0,0,0,.06)`,
+                fontFamily: 'inherit',
+              }}
+            >
+              {f.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Treatment Plans List */}
+      {/* ── Plan Cards ────────────────────────────────────── */}
       {treatmentPlans.length === 0 ? (
-        <Card>
-          <div className="text-center py-8">
-            <ClipboardDocumentListIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-500">No treatment plans found</p>
-            <p className="text-sm text-gray-400 mt-2">
-              Treatment plans will appear here when your doctor creates them for you.
-            </p>
-          </div>
-        </Card>
+        <RichCard style={{ padding: 24 }}>
+          <EmptyState
+            iconName="treatment"
+            title="No treatment plans found"
+            subtitle="Treatment plans will appear here when your doctor creates them for you."
+          />
+        </RichCard>
       ) : (
-        <div className="space-y-4">
-          {treatmentPlans.map((plan) => (
-            <Card key={plan.id}>
-              <div
-                className="cursor-pointer"
-                onClick={() => setExpandedPlan(expandedPlan === plan.id ? null : plan.id)}
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-3">
-                      <h3 className="text-lg font-medium text-gray-900">{plan.planName}</h3>
-                      {getStatusBadge(plan.status)}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {treatmentPlans.map(plan => {
+            const isExpanded = expandedPlan === plan.id;
+            const statusBadge = getPlanStatusBadge(plan.status);
+            const completedMilestones = plan.milestones.filter(m => m.status === 'COMPLETED').length;
+            const totalMilestones = plan.milestones.length;
+            const progressPct = totalMilestones > 0 ? Math.round((completedMilestones / totalMilestones) * 100) : 0;
+
+            return (
+              <RichCard key={plan.id} style={{ overflow: 'hidden' }}>
+                {/* Color top strip */}
+                <div style={{ height: 5, background: getTopStripGradient(plan.status) }} />
+
+                <div style={{ padding: '20px 24px' }}>
+                  {/* Plan Header */}
+                  <div
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setExpandedPlan(isExpanded ? null : plan.id)}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                          <div
+                            style={{
+                              width: 36, height: 36, borderRadius: 10,
+                              background: C.primaryLight,
+                              display: 'flex', alignItems: 'center', justifyContent: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <Icon name="treatment" size={18} color={C.primary} />
+                          </div>
+                          <div style={{ minWidth: 0 }}>
+                            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: C.text }}>
+                              {plan.planName}
+                            </h3>
+                            {plan.diagnosis && (
+                              <p style={{ margin: '2px 0 0', fontSize: 12, color: C.textMuted, fontWeight: 500 }}>
+                                {plan.diagnosis}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Meta row */}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 10 }}>
+                          <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: C.textMuted, fontWeight: 500 }}>
+                            <Icon name="user" size={13} color={C.textMuted} />
+                            Dr. {plan.doctorName}
+                          </span>
+                          <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: C.textMuted, fontWeight: 500 }}>
+                            <Icon name="calendar" size={13} color={C.textMuted} />
+                            {formatDate(plan.startDate)}
+                            {plan.expectedEndDate && ` – ${formatDate(plan.expectedEndDate)}`}
+                          </span>
+                          {plan.estimatedDuration && (
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: C.textMuted, fontWeight: 500 }}>
+                              <Icon name="clock" size={13} color={C.textMuted} />
+                              {plan.estimatedDuration}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                        <Badge bg={statusBadge.bg} color={statusBadge.color}>{statusBadge.label}</Badge>
+                        <div
+                          style={{
+                            width: 28, height: 28, borderRadius: 8,
+                            background: C.bg,
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            transition: 'transform .2s',
+                            transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                          }}
+                        >
+                          <Icon name="chevronRight" size={14} color={C.textMuted} />
+                        </div>
+                      </div>
                     </div>
-                    <p className="mt-1 text-sm text-gray-600">{plan.diagnosis}</p>
-                    <div className="mt-2 flex items-center space-x-4 text-sm text-gray-500">
-                      <span className="flex items-center">
-                        <UserIcon className="h-4 w-4 mr-1" />
-                        Dr. {plan.doctorName}
-                      </span>
-                      <span className="flex items-center">
-                        <CalendarIcon className="h-4 w-4 mr-1" />
-                        Started: {new Date(plan.startDate).toLocaleDateString('en-IN')}
-                      </span>
-                      {plan.estimatedDuration && (
-                        <span className="flex items-center">
-                          <ClockIcon className="h-4 w-4 mr-1" />
-                          Duration: {plan.estimatedDuration}
-                        </span>
+
+                    {/* Progress bar */}
+                    {totalMilestones > 0 && (
+                      <div style={{ marginTop: 14 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: C.textMuted }}>
+                            Progress
+                          </span>
+                          <span style={{ fontSize: 11, fontWeight: 700, color: C.text }}>
+                            {completedMilestones}/{totalMilestones} steps · {progressPct}%
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            height: 6,
+                            borderRadius: 3,
+                            background: '#E2E8F0',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <div
+                            style={{
+                              height: '100%',
+                              width: `${progressPct}%`,
+                              borderRadius: 3,
+                              background: progressPct === 100
+                                ? 'linear-gradient(90deg, #059669, #10B981)'
+                                : `linear-gradient(90deg, ${C.primary}, ${C.primaryMid})`,
+                              transition: 'width .4s ease',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step chips */}
+                    {totalMilestones > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                        {[...plan.milestones]
+                          .sort((a, b) => a.sequenceOrder - b.sequenceOrder)
+                          .map(ms => {
+                            const msStyle = getMilestoneStyle(ms.status);
+                            return (
+                              <span
+                                key={ms.id}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                  padding: '3px 10px',
+                                  borderRadius: 12,
+                                  fontSize: 10,
+                                  fontWeight: 600,
+                                  background: msStyle.bg,
+                                  color: msStyle.color,
+                                }}
+                              >
+                                <Icon name={msStyle.icon} size={10} color={msStyle.color} />
+                                {ms.milestoneName}
+                              </span>
+                            );
+                          })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* ── Buttons Row ────────────────────────────── */}
+                  <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+                    <RichButton variant="secondary" size="sm" iconLeft="download">Download</RichButton>
+                    <RichButton variant="whatsapp" size="sm" iconLeft="whatsapp">WhatsApp</RichButton>
+                  </div>
+
+                  {/* ── Expanded Details ───────────────────────── */}
+                  {isExpanded && (
+                    <div
+                      style={{
+                        marginTop: 20,
+                        paddingTop: 20,
+                        borderTop: `1px solid ${C.border}`,
+                      }}
+                    >
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+                        {plan.treatmentGoals && (
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                              <Icon name="star" size={14} color={C.warning} />
+                              <h4 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Treatment Goals
+                              </h4>
+                            </div>
+                            <p style={{ margin: 0, fontSize: 13, color: C.text, lineHeight: 1.6 }}>{plan.treatmentGoals}</p>
+                          </div>
+                        )}
+                        {plan.treatmentApproach && (
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                              <Icon name="shield" size={14} color={C.accent} />
+                              <h4 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Treatment Approach
+                              </h4>
+                            </div>
+                            <p style={{ margin: 0, fontSize: 13, color: C.text, lineHeight: 1.6 }}>{plan.treatmentApproach}</p>
+                          </div>
+                        )}
+                        {plan.proceduresPlanned && (
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                              <Icon name="appointments" size={14} color={C.purple} />
+                              <h4 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Procedures Planned
+                              </h4>
+                            </div>
+                            <p style={{ margin: 0, fontSize: 13, color: C.text, lineHeight: 1.6 }}>{plan.proceduresPlanned}</p>
+                          </div>
+                        )}
+                        {plan.expectedEndDate && (
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                              <Icon name="calendar" size={14} color={C.danger} />
+                              <h4 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Expected End Date
+                              </h4>
+                            </div>
+                            <p style={{ margin: 0, fontSize: 13, color: C.text, lineHeight: 1.6 }}>
+                              {new Date(plan.expectedEndDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {plan.progressNotes && (
+                        <div style={{ marginTop: 16 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                            <Icon name="fileText" size={14} color={C.primary} />
+                            <h4 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                              Progress Notes
+                            </h4>
+                          </div>
+                          <p
+                            style={{
+                              margin: 0,
+                              fontSize: 13,
+                              color: C.text,
+                              lineHeight: 1.6,
+                              background: C.bg,
+                              padding: '12px 14px',
+                              borderRadius: 10,
+                              border: `1px solid ${C.border}`,
+                            }}
+                          >
+                            {plan.progressNotes}
+                          </p>
+                        </div>
+                      )}
+
+                      {plan.milestones.length > 0 && (
+                        <MilestoneTimeline milestones={plan.milestones} />
                       )}
                     </div>
-                  </div>
-                  <div className="ml-4 flex items-center">
-                    {plan.milestones.length > 0 && (
-                      <div className="text-right mr-4">
-                        <p className="text-sm text-gray-500">Progress</p>
-                        <p className="text-lg font-medium text-gray-900">
-                          {plan.milestones.filter(m => m.status === 'COMPLETED').length}/{plan.milestones.length}
-                        </p>
-                      </div>
-                    )}
-                    {expandedPlan === plan.id ? (
-                      <ChevronUpIcon className="h-5 w-5 text-gray-400" />
-                    ) : (
-                      <ChevronDownIcon className="h-5 w-5 text-gray-400" />
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Expanded Details */}
-              {expandedPlan === plan.id && (
-                <div className="mt-4 pt-4 border-t">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {plan.treatmentGoals && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-500 flex items-center">
-                          <FlagIcon className="h-4 w-4 mr-1" />
-                          Treatment Goals
-                        </h4>
-                        <p className="mt-1 text-sm text-gray-900">{plan.treatmentGoals}</p>
-                      </div>
-                    )}
-                    {plan.treatmentApproach && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-500">Treatment Approach</h4>
-                        <p className="mt-1 text-sm text-gray-900">{plan.treatmentApproach}</p>
-                      </div>
-                    )}
-                    {plan.proceduresPlanned && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-500">Procedures Planned</h4>
-                        <p className="mt-1 text-sm text-gray-900">{plan.proceduresPlanned}</p>
-                      </div>
-                    )}
-                    {plan.expectedEndDate && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-500">Expected End Date</h4>
-                        <p className="mt-1 text-sm text-gray-900">
-                          {new Date(plan.expectedEndDate).toLocaleDateString('en-IN', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                          })}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {plan.progressNotes && (
-                    <div className="mt-4">
-                      <h4 className="text-sm font-medium text-gray-500">Progress Notes</h4>
-                      <p className="mt-1 text-sm text-gray-900 bg-gray-50 p-3 rounded-lg">
-                        {plan.progressNotes}
-                      </p>
-                    </div>
-                  )}
-
-                  {plan.milestones.length > 0 && (
-                    <MilestoneTimeline milestones={plan.milestones} />
                   )}
                 </div>
-              )}
-            </Card>
-          ))}
+              </RichCard>
+            );
+          })}
         </div>
       )}
 
-      {/* Pagination */}
+      {/* ── Pagination ────────────────────────────────────── */}
       {totalPages > 1 && (
-        <div className="flex justify-center space-x-2">
-          <button
-            onClick={() => setPage(Math.max(0, page - 1))}
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, padding: '8px 0' }}>
+          <RichButton
+            variant="ghost"
+            size="sm"
+            iconLeft="chevronLeft"
             disabled={page === 0}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={() => setPage(Math.max(0, page - 1))}
           >
             Previous
-          </button>
-          <span className="px-4 py-2 text-sm text-gray-700">
+          </RichButton>
+          <span style={{ fontSize: 13, fontWeight: 600, color: C.textMuted }}>
             Page {page + 1} of {totalPages}
           </span>
-          <button
-            onClick={() => setPage(Math.min(totalPages - 1, page + 1))}
+          <RichButton
+            variant="ghost"
+            size="sm"
+            iconRight="chevronRight"
             disabled={page >= totalPages - 1}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={() => setPage(Math.min(totalPages - 1, page + 1))}
           >
             Next
-          </button>
+          </RichButton>
         </div>
       )}
     </div>

@@ -27,6 +27,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -48,12 +49,15 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        String normalizedPhone = normalizePhone(request.getPhone());
+        request.setPhone(normalizedPhone);
+
         // Validate phone verification token
         if (request.getVerificationToken() == null || request.getVerificationToken().isBlank()) {
             throw new BadRequestException("Phone verification is required. Please verify your phone number first.");
         }
         
-        if (!otpService.validateVerificationToken(request.getVerificationToken(), request.getPhone())) {
+        if (!otpService.validateVerificationToken(request.getVerificationToken(), normalizedPhone)) {
             throw new BadRequestException("Invalid or expired verification token. Please verify your phone number again.");
         }
         
@@ -61,8 +65,57 @@ public class AuthService {
             throw new BadRequestException("Email is already registered");
         }
 
-        if (userRepository.existsByPhone(request.getPhone())) {
-            throw new BadRequestException("Phone number is already registered");
+        // Check if an existing PATIENT user already has this phone
+        if (userRepository.existsByPhone(normalizedPhone)) {
+            List<User> existingUsers = userRepository.findAllByPhone(normalizedPhone);
+            // Find ANY patient user (active, inactive, or soft-deleted)
+            Optional<User> existingPatient = existingUsers.stream()
+                    .filter(u -> u.getRole() == UserRole.PATIENT)
+                    .findFirst();
+
+            if (existingPatient.isPresent()) {
+                // Reactivate existing patient and log them in
+                User user = existingPatient.get();
+                user.setIsActive(true);
+                user.setDeletedAt(null);
+                user.setIsPhoneVerified(true);
+                user.setLastLoginAt(Instant.now());
+                userRepository.save(user);
+
+                // Get or create patient profile
+                Patient patient = patientRepository.findByUserId(user.getId()).orElse(null);
+                if (patient == null) {
+                    patient = Patient.builder()
+                            .user(user)
+                            .firstName(request.getFirstName())
+                            .lastName(request.getLastName())
+                            .dateOfBirth(request.getDateOfBirth())
+                            .gender(request.getGender())
+                            .bloodGroup(request.getBloodGroup())
+                            .address(request.getAddress())
+                            .city(request.getCity())
+                            .state(request.getState())
+                            .postalCode(request.getPostalCode())
+                            .emergencyContactName(request.getEmergencyContactName())
+                            .emergencyContactPhone(request.getEmergencyContactPhone())
+                            .build();
+                    patientRepository.save(patient);
+                    log.info("Created missing patient profile for existing user: {}", user.getEmail());
+                } else {
+                    patient.setDeletedAt(null);
+                    patientRepository.save(patient);
+                }
+
+                String accessToken = tokenProvider.generateAccessToken(user.getId(), user.getEmail(), user.getRole().name());
+                String refreshToken = tokenProvider.generateRefreshToken(user.getId());
+                saveRefreshToken(user, refreshToken);
+
+                log.info("Existing patient re-activated via registration: {}", user.getEmail());
+                return buildAuthResponse(user, patient.getFirstName(), patient.getLastName(), accessToken, refreshToken);
+            }
+            // Phone belongs to staff only — allow creating a new PATIENT account
+            // (multiple users can share the same phone number)
+            log.info("Phone {} belongs to staff user(s); creating new PATIENT account", maskPhone(normalizedPhone));
         }
 
         // Generate random password if not provided (patients use OTP login)
@@ -181,49 +234,65 @@ public class AuthService {
      */
     @Transactional
     public AuthResponse loginWithOtp(String phoneNumber, String verificationToken) {
-        // Normalize phone number
-        String normalizedPhone = phoneNumber.replaceAll("[^0-9]", "")
-                .replaceFirst("^91", "")
-                .replaceFirst("^0", "");
+        String normalizedPhone = normalizePhone(phoneNumber);
 
-        // Validate verification token
         if (!otpService.validateVerificationToken(verificationToken, normalizedPhone)) {
             throw new UnauthorizedException("Invalid or expired verification token. Please verify your phone number again.");
         }
 
-               // Find users by phone (multiple patients may share the same phone)
         List<User> usersWithPhone = userRepository.findAllByPhone(normalizedPhone);
-        List<User> patientUsers = usersWithPhone.stream()
+        log.debug("loginWithOtp: found {} user(s) with phone {}", usersWithPhone.size(), maskPhone(normalizedPhone));
+
+        // Find ANY patient user (active, inactive, or soft-deleted)
+        Optional<User> patientUser = usersWithPhone.stream()
                 .filter(u -> u.getRole() == UserRole.PATIENT)
-                .filter(User::getIsActive)
-                .toList();
+                .findFirst();
 
-        if (patientUsers.isEmpty()) {
-            throw new BadRequestException("No account found with this phone number. Please register first.");
+        if (patientUser.isEmpty()) {
+            boolean hasStaffUser = !usersWithPhone.isEmpty();
+            if (hasStaffUser) {
+                throw new BadRequestException("This phone number is associated with a staff account. Please use email login instead.");
+            }
+            throw new BadRequestException("No patient account found with this phone number. Please register first.");
         }
-          // When multiple patients share the same phone (e.g. family), use the first one for OTP login
-        User user = patientUsers.get(0);
 
+        User user = patientUser.get();
 
-        // Update last login
+        // Reactivate if inactive or soft-deleted
+        if (!Boolean.TRUE.equals(user.getIsActive())) {
+            user.setIsActive(true);
+            log.info("Reactivating inactive patient for phone {}", maskPhone(normalizedPhone));
+        }
+        if (user.getDeletedAt() != null) {
+            user.setDeletedAt(null);
+            log.info("Restoring soft-deleted patient for phone {}", maskPhone(normalizedPhone));
+        }
+
         user.setLastLoginAt(Instant.now());
-        user.setIsPhoneVerified(true); // Mark phone as verified
+        user.setIsPhoneVerified(true);
         userRepository.save(user);
 
-        // Get patient details
-        Patient patient = patientRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new BadRequestException("Patient profile not found."));
+        // Get patient profile — handle missing gracefully instead of throwing
+        Patient patient = patientRepository.findByUserId(user.getId()).orElse(null);
+        String firstName = "Patient";
+        String lastName = "";
+        if (patient != null) {
+            if (patient.getDeletedAt() != null) {
+                patient.setDeletedAt(null);
+                patientRepository.save(patient);
+            }
+            firstName = patient.getFirstName();
+            lastName = patient.getLastName();
+        } else {
+            log.warn("Patient profile missing for user {}. User can still login.", user.getId());
+        }
 
-        // Generate tokens
         String accessToken = tokenProvider.generateAccessToken(user.getId(), user.getEmail(), user.getRole().name());
         String refreshToken = tokenProvider.generateRefreshToken(user.getId());
-
-        // Store refresh token
         saveRefreshToken(user, refreshToken);
 
         log.info("Patient logged in via OTP: {}", user.getEmail());
-
-        return buildAuthResponse(user, patient.getFirstName(), patient.getLastName(), accessToken, refreshToken);
+        return buildAuthResponse(user, firstName, lastName, accessToken, refreshToken);
     }
 
     @Transactional
@@ -545,5 +614,21 @@ public class AuthService {
         result.put("success", true);
         result.put("message", "Password reset successfully. You can now sign in with your new password.");
         return result;
+    }
+
+    private String normalizePhone(String phone) {
+        String digitsOnly = phone.replaceAll("[^0-9]", "");
+        if (digitsOnly.startsWith("91") && digitsOnly.length() > 10) {
+            digitsOnly = digitsOnly.substring(2);
+        }
+        if (digitsOnly.startsWith("0")) {
+            digitsOnly = digitsOnly.substring(1);
+        }
+        return digitsOnly;
+    }
+
+    private String maskPhone(String phone) {
+        if (phone == null || phone.length() < 4) return "****";
+        return "******" + phone.substring(phone.length() - 4);
     }
 }

@@ -21,6 +21,7 @@ import QueueStatus from './pages/patient/QueueStatus';
 import MyPayments from './pages/patient/MyPayments';
 import MyTreatmentPlans from './pages/patient/MyTreatmentPlans';
 import MyPrescriptions from './pages/patient/MyPrescriptions';
+import MyAdmissions from './pages/patient/MyAdmissions';
 
 // Doctor Pages
 import DoctorDashboard from './pages/doctor/Dashboard';
@@ -51,6 +52,11 @@ import AdminPatientProfilePage from './pages/admin/AdminPatientProfilePage';
 import AdminReportsPage from './pages/admin/AdminReportsPage';
 import BulkUploadPage from './pages/admin/BulkUploadPage';
 import AdminQRGeneratorPage from './pages/admin/AdminQRGeneratorPage';
+
+// In-Patient Pages
+import WardManagement from './pages/admin/WardManagement';
+import AdmissionManagement from './pages/admin/AdmissionManagement';
+import AdmissionDetail from './pages/admin/AdmissionDetail';
 
 // Kiosk Pages
 import KioskPage from './pages/kiosk/KioskPage';
@@ -218,6 +224,14 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={[UserRole.PATIENT]}>
               <MyPrescriptions />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/patient/admissions"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.PATIENT]}>
+              <MyAdmissions />
             </ProtectedRoute>
           }
         />
@@ -426,6 +440,32 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
               <AdminQRGeneratorPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* In-Patient Routes */}
+        <Route
+          path="/admin/wards"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
+              <WardManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/admissions"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.ADMIN, UserRole.DOCTOR]}>
+              <AdmissionManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/admissions/:id"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.ADMIN, UserRole.DOCTOR]}>
+              <AdmissionDetail />
             </ProtectedRoute>
           }
         />

@@ -55,6 +55,7 @@ const getNavigationItems = (
       { name: 'Prescriptions', href: '/patient/prescriptions', icon: DocumentTextIcon },
       { name: 'Treatment Plans', href: '/patient/treatment-plans', icon: ClipboardDocumentListIcon },
       { name: 'Payments', href: '/patient/payments', icon: CurrencyRupeeIcon },
+      { name: 'Hospital Stays', href: '/patient/admissions', icon: BuildingOfficeIcon },
       { name: 'Queue Status', href: '/patient/queue', icon: QueueListIcon },
     ];
   }
@@ -64,6 +65,7 @@ const getNavigationItems = (
       { name: 'My Patients', href: '/doctor/patients', icon: UsersIcon },
       { name: 'Patient Queue', href: '/doctor/queue', icon: QueueListIcon },
       { name: 'Treatment Plans', href: '/doctor/treatment-plans', icon: ClipboardDocumentListIcon },
+      { name: 'In-Patients', href: '/admin/admissions', icon: BuildingOfficeIcon },
       { name: 'Register Walk-In', href: '/walk-in', icon: UserPlusIcon },
     ];
   }
@@ -89,6 +91,8 @@ const getNavigationItems = (
       { name: 'Invoices', href: '/admin/invoices', icon: DocumentTextIcon },
       { name: 'Lab Tests', href: '/admin/lab-tests', icon: BeakerIcon, feature: 'lab' },
       { name: 'Chief Complaints', href: '/admin/chief-complaints', icon: DocumentTextIcon },
+      { name: 'In-Patient', href: '/admin/admissions', icon: BuildingOfficeIcon },
+      { name: 'Ward Management', href: '/admin/wards', icon: BuildingOfficeIcon },
 
       { name: 'Patient Reports', href: '/admin/patient-reports', icon: MagnifyingGlassIcon },
       { name: 'Bulk Upload', href: '/admin/bulk-upload', icon: ArrowUpTrayIcon },

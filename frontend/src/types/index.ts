@@ -761,3 +761,322 @@ export interface UpdateMilestoneRequest {
   targetDate?: string;
   notes?: string;
 }
+
+// ═══════════════════════════════════════════════════
+// In-Patient Module Types
+// ═══════════════════════════════════════════════════
+
+export enum AdmissionStatus {
+  ADMITTED = 'ADMITTED',
+  TRANSFERRED = 'TRANSFERRED',
+  DISCHARGED = 'DISCHARGED',
+  DECEASED = 'DECEASED',
+}
+
+export enum WardType {
+  GENERAL = 'GENERAL',
+  SEMI_PRIVATE = 'SEMI_PRIVATE',
+  PRIVATE = 'PRIVATE',
+  ICU = 'ICU',
+  NICU = 'NICU',
+  EMERGENCY = 'EMERGENCY',
+}
+
+export enum BedStatus {
+  AVAILABLE = 'AVAILABLE',
+  OCCUPIED = 'OCCUPIED',
+  MAINTENANCE = 'MAINTENANCE',
+  RESERVED = 'RESERVED',
+}
+
+export enum ChargeCategory {
+  ROOM = 'ROOM',
+  SURGERY = 'SURGERY',
+  ICU = 'ICU',
+  EQUIPMENT = 'EQUIPMENT',
+  LAB = 'LAB',
+  RADIOLOGY = 'RADIOLOGY',
+  MEDICATION = 'MEDICATION',
+  CONSULTATION = 'CONSULTATION',
+  NURSING = 'NURSING',
+  BLOOD_BANK = 'BLOOD_BANK',
+  MISC = 'MISC',
+}
+
+export enum SurgeryStatus {
+  SCHEDULED = 'SCHEDULED',
+  IN_PROGRESS = 'IN_PROGRESS',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+  POSTPONED = 'POSTPONED',
+}
+
+export interface Ward {
+  id: string;
+  name: string;
+  wardType: WardType;
+  departmentId?: string;
+  departmentName?: string;
+  floorNumber: number;
+  totalBeds: number;
+  availableBeds: number;
+  description?: string;
+  dailyRate: number;
+  isActive: boolean;
+  rooms?: RoomInfo[];
+}
+
+export interface RoomInfo {
+  id: string;
+  wardId: string;
+  wardName: string;
+  roomNumber: string;
+  floorNumber: number;
+  roomType: string;
+  totalBeds: number;
+  hasAc: boolean;
+  hasOxygen: boolean;
+  hasAttachedBathroom: boolean;
+  dailyRate: number;
+  isActive: boolean;
+  beds?: BedInfo[];
+}
+
+export interface BedInfo {
+  id: string;
+  roomId: string;
+  roomNumber: string;
+  wardName: string;
+  bedNumber: string;
+  bedStatus: BedStatus;
+  bedType: string;
+  isActive: boolean;
+  notes?: string;
+}
+
+export interface BedAssignment {
+  id: string;
+  admissionId: string;
+  bedId: string;
+  bedNumber: string;
+  roomNumber: string;
+  wardName: string;
+  assignedAt: string;
+  releasedAt?: string;
+  transferReason?: string;
+  isCurrent: boolean;
+}
+
+export interface AdmissionCharge {
+  id: string;
+  admissionId: string;
+  category: ChargeCategory;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  chargeDate: string;
+  chargedById?: string;
+  chargedByName?: string;
+  notes?: string;
+  isCoveredByInsurance: boolean;
+  createdAt: string;
+}
+
+export interface SurgeryRecord {
+  id: string;
+  admissionId: string;
+  admissionNumber: string;
+  patientName: string;
+  surgeryName: string;
+  surgeryType?: string;
+  leadSurgeonId: string;
+  leadSurgeonName: string;
+  anesthetistName?: string;
+  scheduledDate: string;
+  startTime?: string;
+  endTime?: string;
+  durationMinutes?: number;
+  status: SurgeryStatus;
+  operatingRoom?: string;
+  preOpDiagnosis?: string;
+  postOpDiagnosis?: string;
+  procedureNotes?: string;
+  complications?: string;
+  bloodLossMl?: number;
+  anesthesiaType?: string;
+  estimatedCost?: number;
+  actualCost?: number;
+  createdAt: string;
+}
+
+export interface AdmissionVitals {
+  id: string;
+  admissionId: string;
+  recordedById?: string;
+  recordedByName?: string;
+  recordedAt: string;
+  temperature?: number;
+  bloodPressureSystolic?: number;
+  bloodPressureDiastolic?: number;
+  pulseRate?: number;
+  respiratoryRate?: number;
+  spo2?: number;
+  bloodSugar?: number;
+  weight?: number;
+  painScale?: number;
+  consciousness?: string;
+  notes?: string;
+}
+
+export interface AdmissionMedication {
+  id: string;
+  admissionId: string;
+  medicineName: string;
+  genericName?: string;
+  dosage: string;
+  frequency: string;
+  route: string;
+  startDate: string;
+  endDate?: string;
+  prescribedById?: string;
+  prescribedByName?: string;
+  isActive: boolean;
+  instructions?: string;
+}
+
+export interface Admission {
+  id: string;
+  admissionNumber: string;
+  patientId: string;
+  patientName: string;
+  patientMrn: string;
+  admittingDoctorId: string;
+  admittingDoctorName: string;
+  attendingDoctorId?: string;
+  attendingDoctorName?: string;
+  departmentId?: string;
+  departmentName?: string;
+  appointmentId?: string;
+  admissionDate: string;
+  expectedDischarge?: string;
+  actualDischarge?: string;
+  admissionType: string;
+  status: AdmissionStatus;
+  admissionReason: string;
+  diagnosis?: string;
+  secondaryDiagnosis?: string;
+  conditionAtAdmission?: string;
+  conditionAtDischarge?: string;
+  dischargeType?: string;
+  dischargeNotes?: string;
+  followUpDate?: string;
+  followUpInstructions?: string;
+  medicationsOnDischarge?: string;
+  dietaryInstructions?: string;
+  activityRestrictions?: string;
+  insuranceProvider?: string;
+  insurancePolicyNumber?: string;
+  insuranceApproved?: boolean;
+  totalAmount: number;
+  paidAmount: number;
+  isEmergency: boolean;
+  stayDurationDays: number;
+  currentBed?: BedAssignment;
+  bedHistory?: BedAssignment[];
+  charges?: AdmissionCharge[];
+  surgeries?: SurgeryRecord[];
+  createdAt: string;
+}
+
+export interface CreateAdmissionRequest {
+  patientId: string;
+  attendingDoctorId?: string;
+  departmentId?: string;
+  appointmentId?: string;
+  bedId: string;
+  expectedDischarge?: string;
+  admissionType?: string;
+  admissionReason: string;
+  diagnosis?: string;
+  conditionAtAdmission?: string;
+  isEmergency?: boolean;
+  insuranceProvider?: string;
+  insurancePolicyNumber?: string;
+}
+
+export interface DischargePatientRequest {
+  dischargeType: string;
+  conditionAtDischarge: string;
+  diagnosis?: string;
+  dischargeNotes?: string;
+  followUpDate?: string;
+  followUpInstructions?: string;
+  medicationsOnDischarge?: string;
+  dietaryInstructions?: string;
+  activityRestrictions?: string;
+}
+
+export interface CreateChargeRequest {
+  category: ChargeCategory;
+  description: string;
+  quantity?: number;
+  unitPrice: number;
+  notes?: string;
+  isCoveredByInsurance?: boolean;
+}
+
+export interface CreateSurgeryRequest {
+  surgeryName: string;
+  surgeryType?: string;
+  leadSurgeonId: string;
+  anesthetistName?: string;
+  scheduledDate: string;
+  operatingRoom?: string;
+  preOpDiagnosis?: string;
+  anesthesiaType?: string;
+  estimatedCost?: number;
+}
+
+export interface RecordVitalsRequest {
+  temperature?: number;
+  bloodPressureSystolic?: number;
+  bloodPressureDiastolic?: number;
+  pulseRate?: number;
+  respiratoryRate?: number;
+  spo2?: number;
+  bloodSugar?: number;
+  weight?: number;
+  painScale?: number;
+  consciousness?: string;
+  notes?: string;
+}
+
+export interface PrescribeMedicationRequest {
+  medicineName: string;
+  genericName?: string;
+  dosage: string;
+  frequency: string;
+  route?: string;
+  instructions?: string;
+}
+
+export interface InpatientDashboard {
+  totalAdmissions: number;
+  activeAdmissions: number;
+  totalBeds: number;
+  availableBeds: number;
+  occupiedBeds: number;
+  scheduledSurgeries: number;
+  dischargedToday: number;
+  wardOccupancy: WardOccupancy[];
+}
+
+export interface WardOccupancy {
+  wardName: string;
+  wardType: string;
+  totalBeds: number;
+  occupiedBeds: number;
+  availableBeds: number;
+  occupancyRate: number;
+}

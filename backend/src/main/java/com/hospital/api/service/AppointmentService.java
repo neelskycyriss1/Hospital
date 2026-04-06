@@ -108,10 +108,10 @@ public class AppointmentService {
         log.info("Appointment booked: {} for patient {} with doctor {}", 
                 appointment.getId(), patient.getId(), doctor.getId());
 
-        // Send notification
-        notificationService.sendAppointmentConfirmation(appointment);
+        AppointmentDTO dto = mapToDTO(appointment);
+        notificationService.sendAppointmentConfirmation(appointment.getId());
 
-        return mapToDTO(appointment);
+        return dto;
     }
 
     @Transactional
@@ -180,10 +180,13 @@ public class AppointmentService {
         appointment = appointmentRepository.save(appointment);
         log.info("Appointment {} cancelled", appointmentId);
 
-        // Send cancellation notification
-        notificationService.sendAppointmentCancellation(appointment);
+        // Build DTO first (before async call to avoid Hibernate session race)
+        AppointmentDTO dto = mapToDTO(appointment);
 
-        return mapToDTO(appointment);
+        // Send cancellation notification asynchronously (pass ID, not entity)
+        notificationService.sendAppointmentCancellation(appointmentId);
+
+        return dto;
     }
 
     @Transactional
@@ -474,10 +477,10 @@ public class AppointmentService {
         log.info("Follow-up appointment scheduled: {} for patient {} with doctor {} (linked to appointment {})", 
                 followUpAppointment.getId(), patient.getId(), doctor.getId(), currentAppointmentId);
 
-        // Send notification
-        notificationService.sendAppointmentConfirmation(followUpAppointment);
+        AppointmentDTO dto = mapToDTO(followUpAppointment);
+        notificationService.sendAppointmentConfirmation(followUpAppointment.getId());
 
-        return mapToDTO(followUpAppointment);
+        return dto;
     }
 
     @Transactional(readOnly = true)
