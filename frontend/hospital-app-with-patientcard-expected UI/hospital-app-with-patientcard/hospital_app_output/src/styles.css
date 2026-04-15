@@ -1,0 +1,64 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Nunito', sans-serif;
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+input:focus, select:focus, textarea:focus { outline: none; }
+
+button { font-family: 'Plus Jakarta Sans', 'Nunito', sans-serif; cursor: pointer; }
+
+@keyframes fadeUp {
+  from { transform: translateY(18px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes pageSlide {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0);    }
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0);   }
+  20%     { transform: translateX(-8px);}
+  40%     { transform: translateX(8px); }
+  60%     { transform: translateX(-5px);}
+  80%     { transform: translateX(5px); }
+}
+@keyframes toastIn {
+  from { transform: translateX(40px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+@keyframes pulse {
+  0%,100% { opacity: 1;  }
+  50%     { opacity: .4; }
+}
+@keyframes modalPop {
+  from { transform: scale(.92); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+@keyframes spin {
+  from { transform: rotate(0deg);   }
+  to   { transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .main-layout {
+    flex-direction: column !important;
+  }
+  .sidebar-mobile-hidden {
+    display: none !important;
+  }
+  .mobile-topbar-menu {
+    display: flex !important;
+  }
+}

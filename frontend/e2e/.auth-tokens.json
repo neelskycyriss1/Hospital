@@ -1,0 +1,24 @@
+{
+  "admin": {
+    "accessToken": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIyY2VmMjU2NS0zMjQzLTQ2OGEtOGI3Zi1iYjc0M2NmZmU3YTUiLCJlbWFpbCI6ImFkbWluQGhvc3BpdGFsLmNvbSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc3NTk2NTg3MCwiZXhwIjoxNzc2MDUyMjcwfQ.X40q17q_egBVrWtxHf2hU4089BRdKnrjl3w-EiZPHEgyDcLGoZhOpEtAOw7MnsBti-glSVqM5K7N1hdtwgAV8g",
+    "refreshToken": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIyY2VmMjU2NS0zMjQzLTQ2OGEtOGI3Zi1iYjc0M2NmZmU3YTUiLCJpYXQiOjE3NzU5NjU4NzAsImV4cCI6MTc3NjU3MDY3MH0.a7CNNiVbYjQJ4FTEizHVmzSUs2G4DgcI6h7HkzG7ElH_x8ZvZE223yyDTHFBw6ToX-Fdq2VOxk_5CrEKMCoYVA",
+    "user": {
+      "id": "2cef2565-3243-468a-8b7f-bb743cffe7a5",
+      "email": "admin@hospital.com",
+      "role": "ADMIN",
+      "firstName": "System",
+      "lastName": "Admin"
+    }
+  },
+  "doctor": {
+    "accessToken": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIwMTFjYTBlZS0yYzU5LTRjYzItOTM4OC1hNjkzZDEzNzY4YmUiLCJlbWFpbCI6ImRyLnNoYXJtYUBob3NwaXRhbC5jb20iLCJyb2xlIjoiRE9DVE9SIiwiaWF0IjoxNzc1OTY1ODcxLCJleHAiOjE3NzYwNTIyNzF9.0fYENKD8-SlUvdMvVpx2qP9hA7ZvTsIdjz-y4FoEuvJcuNQ7nXx0_YijS-51in_LiwQvmpR7CZmLvW8pmtysiQ",
+    "refreshToken": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIwMTFjYTBlZS0yYzU5LTRjYzItOTM4OC1hNjkzZDEzNzY4YmUiLCJpYXQiOjE3NzU5NjU4NzEsImV4cCI6MTc3NjU3MDY3MX0.4SjUuRNt8MZIqdGRFA5eCE9higLCzaH2C0oXQZTy66hYhp7ro1Q_oTP740QroDP_WKtK51fj5_gkFNgJwOxSnQ",
+    "user": {
+      "id": "011ca0ee-2c59-4cc2-9388-a693d13768be",
+      "email": "dr.sharma@hospital.com",
+      "role": "DOCTOR",
+      "firstName": "Rajesh",
+      "lastName": "Sharma"
+    }
+  }
+}

@@ -41,6 +41,11 @@ spring:
     deserialization:
       fail-on-unknown-properties: false
   
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 50MB
+
   cache:
     type: caffeine
     caffeine:
@@ -101,7 +106,7 @@ app:
   notification:
     enabled: true
   rate-limit:
-    requests-per-minute: 120
+    requests-per-minute: 600
   session:
     timeout-minutes: 30
   lab-report-ingestion:

@@ -416,7 +416,10 @@ export interface PatientAttachment {
   patientName: string;
   uploadedByDoctorId?: string;
   uploadedByDoctorName?: string;
+  uploadedByLabTechId?: string;
+  uploadedByLabTechName?: string;
   appointmentId?: string;
+  labOrderId?: string;
   fileName: string;
   originalFileName: string;
   fileType: string;

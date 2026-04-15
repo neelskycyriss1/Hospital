@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { authService } from '../../services/authService';
 import { useAuthStore } from '../../context/authStore';
 import { LoginRequest } from '../../types';
-import Button from '../../components/common/Button';
+import { C } from '../../utils/uiConstants';
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
@@ -32,8 +32,6 @@ export default function LoginPage() {
       navigate('/');
     } catch (error: any) {
       const errorData = error.response?.data;
-      
-      // Handle validation errors
       if (errorData?.data && typeof errorData.data === 'object') {
         const fieldErrors = errorData.data as Record<string, string>;
         Object.values(fieldErrors).forEach((message) => {
@@ -47,22 +45,43 @@ export default function LoginPage() {
     }
   };
 
+  const inputStyle = (hasError: boolean): React.CSSProperties => ({
+    width: '100%',
+    padding: '12px 16px',
+    border: `1.5px solid ${hasError ? C.danger : C.border}`,
+    borderRadius: 12,
+    fontSize: 14,
+    fontFamily: 'inherit',
+    color: C.text,
+    background: '#F8FAFC',
+    boxSizing: 'border-box',
+    transition: 'border-color .2s, box-shadow .2s',
+    outline: 'none',
+  });
+
   return (
-    <div className="card">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 text-center">Staff Login</h2>
-        <p className="text-center text-gray-500 text-sm mt-1">
+    <div style={{
+      background: '#fff',
+      borderRadius: 20,
+      padding: 'clamp(24px, 4vw, 32px)',
+      boxShadow: '0 24px 60px rgba(0,0,0,.25)',
+      animation: 'fadeUp .3s ease',
+    }}>
+      <div style={{ marginBottom: 24, textAlign: 'center' }}>
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: C.text }}>Staff Login</h2>
+        <p style={{ margin: '6px 0 0', fontSize: 13, color: C.textMuted }}>
           For Doctors, Admins, and Lab Technicians
         </p>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div>
-          <label htmlFor="email" className="label">
+          <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 6 }}>
             Email
           </label>
           <input
-            type="email"
             id="email"
+            type="email"
             {...register('email', {
               required: 'Email is required',
               pattern: {
@@ -70,49 +89,65 @@ export default function LoginPage() {
                 message: 'Invalid email address',
               },
             })}
-            className={`input ${errors.email ? 'input-error' : ''}`}
+            style={inputStyle(!!errors.email)}
             placeholder="Enter your email"
           />
           {errors.email && (
-            <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+            <p style={{ margin: '4px 0 0', fontSize: 11, color: C.danger, fontWeight: 600 }}>{errors.email.message}</p>
           )}
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
-            <label htmlFor="password" className="label">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+            <label style={{ fontSize: 11, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: 0.7 }}>
               Password
             </label>
             <Link
               to="/forgot-password"
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
+              style={{ fontSize: 11, color: C.primary, fontWeight: 600, textDecoration: 'none' }}
             >
               Forgot password?
             </Link>
           </div>
           <input
-            type="password"
             id="password"
-            {...register('password', {
-              required: 'Password is required',
-            })}
-            className={`input ${errors.password ? 'input-error' : ''}`}
+            type="password"
+            {...register('password', { required: 'Password is required' })}
+            style={inputStyle(!!errors.password)}
             placeholder="Enter your password"
           />
           {errors.password && (
-            <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+            <p style={{ margin: '4px 0 0', fontSize: 11, color: C.danger, fontWeight: 600 }}>{errors.password.message}</p>
           )}
         </div>
 
-        <Button type="submit" loading={loading} className="w-full">
-          Sign in
-        </Button>
+        <button
+          type="submit"
+          disabled={loading}
+          style={{
+            width: '100%',
+            padding: '13px 20px',
+            background: `linear-gradient(135deg, ${C.primary}, ${C.primaryMid})`,
+            color: '#fff',
+            border: 'none',
+            borderRadius: 12,
+            fontSize: 14,
+            fontWeight: 700,
+            fontFamily: 'inherit',
+            cursor: loading ? 'not-allowed' : 'pointer',
+            opacity: loading ? 0.6 : 1,
+            boxShadow: '0 4px 14px rgba(99,102,241,.3)',
+            transition: 'all .18s',
+          }}
+        >
+          {loading ? 'Signing in...' : 'Sign in'}
+        </button>
       </form>
 
-      <div className="mt-6 pt-6 border-t border-gray-200">
-        <p className="text-center text-sm text-gray-600">
+      <div style={{ marginTop: 24, paddingTop: 20, borderTop: `1px solid ${C.border}`, textAlign: 'center' }}>
+        <p style={{ margin: 0, fontSize: 13, color: C.textMuted }}>
           Are you a patient?{' '}
-          <Link to="/verify-phone" className="text-primary-600 hover:text-primary-700 font-medium">
+          <Link to="/verify-phone" style={{ color: C.primary, fontWeight: 700, textDecoration: 'none' }}>
             Click here to continue
           </Link>
         </p>

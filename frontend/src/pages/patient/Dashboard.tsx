@@ -14,14 +14,14 @@ import RichCard from '../../components/ui/RichCard';
 import { Badge, StatCard, EmptyState } from '../../components/ui/SharedUI';
 
 const quickActions = [
-  { name: 'Book Appointment', href: '/patient/book-appointment', icon: 'calendar', color: '#1E40AF', bg: '#DBEAFE' },
-  { name: 'My Appointments', href: '/patient/appointments', icon: 'appointments', color: '#059669', bg: '#D1FAE5' },
-  { name: 'Lab Reports', href: '/patient/lab-reports', icon: 'lab', color: '#7C3AED', bg: '#EDE9FE' },
-  { name: 'Prescriptions', href: '/patient/prescriptions', icon: 'prescription', color: '#4338CA', bg: '#E0E7FF' },
-  { name: 'Treatment Plans', href: '/patient/treatment-plans', icon: 'treatment', color: '#0891B2', bg: '#CFFAFE' },
-  { name: 'Payments', href: '/patient/payments', icon: 'payment', color: '#D97706', bg: '#FEF3C7' },
-  { name: 'Hospital Stays', href: '/patient/admissions', icon: 'hospital', color: '#6D28D9', bg: '#F3E8FF' },
-  { name: 'Queue Status', href: '/patient/queue', icon: 'queue', color: '#EA580C', bg: '#FFEDD5' },
+  { name: 'Book Appointment', href: '/patient/book-appointment', icon: 'calendar', color: '#6366F1', bg: 'linear-gradient(135deg,#EEF2FF,#C7D2FE)' },
+  { name: 'My Appointments', href: '/patient/appointments', icon: 'appointments', color: '#059669', bg: 'linear-gradient(135deg,#ECFDF5,#D1FAE5)' },
+  { name: 'Lab Reports', href: '/patient/lab-reports', icon: 'lab', color: '#7C3AED', bg: 'linear-gradient(135deg,#F5F3FF,#EDE9FE)' },
+  { name: 'Prescriptions', href: '/patient/prescriptions', icon: 'prescription', color: '#0891B2', bg: 'linear-gradient(135deg,#ECFEFF,#CFFAFE)' },
+  { name: 'Treatment Plans', href: '/patient/treatment-plans', icon: 'treatment', color: '#D97706', bg: 'linear-gradient(135deg,#FFFBEB,#FEF3C7)' },
+  { name: 'Payments', href: '/patient/payments', icon: 'payment', color: '#DC2626', bg: 'linear-gradient(135deg,#FFF5F5,#FEE2E2)' },
+  { name: 'Hospital Stays', href: '/patient/admissions', icon: 'hospital', color: '#6D28D9', bg: 'linear-gradient(135deg,#FAF5FF,#F3E8FF)' },
+  { name: 'Queue Status', href: '/patient/queue', icon: 'queue', color: '#65A30D', bg: 'linear-gradient(135deg,#F7FEE7,#ECFCCB)' },
 ];
 
 const getStatusStyle = (status: AppointmentStatus) => {
@@ -108,7 +108,7 @@ export default function PatientDashboard() {
       {/* ── Welcome Banner ────────────────────────────────── */}
       <div
         style={{
-          background: 'linear-gradient(125deg, #1E3A8A 0%, #1E40AF 40%, #2563EB 70%, #06B6D4 100%)',
+          background: 'linear-gradient(120deg, #4F46E5 0%, #6366F1 50%, #06B6D4 100%)',
           borderRadius: 20,
           padding: 'clamp(24px, 4vw, 32px)',
           color: '#fff',
@@ -170,10 +170,10 @@ export default function PatientDashboard() {
           gap: 12,
         }}
       >
-        <StatCard label="Appointments" value={appointments.length} iconName="calendar" color="#1E40AF" bg="#EFF6FF" trend="this month" />
-        <StatCard label="Lab Reports" value={labOrders.length} iconName="lab" color="#7C3AED" bg="#F3E8FF" trend="this month" />
+        <StatCard label="Appointments" value={appointments.length} iconName="calendar" color="#6366F1" bg="#EEF2FF" trend="this month" />
+        <StatCard label="Lab Reports" value={labOrders.length} iconName="lab" color="#7C3AED" bg="#F5F3FF" trend="this month" />
         <StatCard label="Completed" value={completedAppointments.length} iconName="check" color="#059669" bg="#ECFDF5" trend="consultations" />
-        <StatCard label="Pending Bills" value={0} iconName="payment" color="#D97706" bg="#FFFBEB" trend="" />
+        <StatCard label="Pending Bills" value={0} iconName="payment" color="#DC2626" bg="#FFF5F5" trend="" />
       </div>
 
       {/* ── Quick Actions ─────────────────────────────────── */}
@@ -217,7 +217,7 @@ export default function PatientDashboard() {
                     width: 44,
                     height: 44,
                     borderRadius: 12,
-                    background: a.bg,
+                    background: a.bg.includes('gradient') ? a.bg : a.bg,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

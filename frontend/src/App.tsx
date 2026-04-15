@@ -29,6 +29,7 @@ import DoctorQueue from './pages/doctor/DoctorQueue';
 import PatientList from './pages/doctor/PatientList';
 import PatientProfile from './pages/doctor/PatientProfile';
 import TreatmentPlans from './pages/doctor/TreatmentPlans';
+import DoctorProfilePage from './pages/doctor/DoctorProfile';
 
 // Admin Pages
 import TreatmentPlansOverview from './pages/admin/TreatmentPlansOverview';
@@ -64,6 +65,10 @@ import KioskPage from './pages/kiosk/KioskPage';
 // Lab Technician Pages
 import LabDashboard from './pages/lab/Dashboard';
 import PendingOrders from './pages/lab/PendingOrders';
+import LabOrderQueue from './pages/lab/OrderQueue';
+import LabResults from './pages/lab/Results';
+import LabAnalytics from './pages/lab/Analytics';
+import LabProfile from './pages/lab/Profile';
 
 // Common Pages
 import NotificationsPage from './pages/NotificationsPage';
@@ -277,6 +282,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/doctor/profile"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.DOCTOR]}>
+              <DoctorProfilePage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Admin Routes */}
         <Route
@@ -484,6 +497,38 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={[UserRole.LAB_TECHNICIAN]}>
               <PendingOrders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/lab/queue"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.LAB_TECHNICIAN]}>
+              <LabOrderQueue />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/lab/results"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.LAB_TECHNICIAN]}>
+              <LabResults />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/lab/analytics"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.LAB_TECHNICIAN]}>
+              <LabAnalytics />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/lab/profile"
+          element={
+            <ProtectedRoute allowedRoles={[UserRole.LAB_TECHNICIAN]}>
+              <LabProfile />
             </ProtectedRoute>
           }
         />

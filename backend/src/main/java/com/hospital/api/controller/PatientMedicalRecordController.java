@@ -242,9 +242,15 @@ public class PatientMedicalRecordController {
             @PathVariable UUID attachmentId) throws IOException {
         UUID doctorId = doctorService.getDoctorByUserId(currentUser.getId()).getId();
         PatientAttachment attachment = medicalRecordService.getAttachmentForDownload(attachmentId, doctorId);
-        Path path = Paths.get(attachment.getFilePath());
+        String storedPath = attachment.getFilePath();
+        Path path = Paths.get(storedPath);
         if (!Files.exists(path)) {
-            return ResponseEntity.notFound().build();
+            // Handle old records stored with leading slash URL-style path
+            String cleaned = storedPath.startsWith("/") ? storedPath.substring(1) : storedPath;
+            path = Paths.get(cleaned);
+            if (!Files.exists(path)) {
+                return ResponseEntity.notFound().build();
+            }
         }
         Resource resource = new FileSystemResource(path);
         String filename = attachment.getOriginalFileName() != null ? attachment.getOriginalFileName() : attachment.getFileName();

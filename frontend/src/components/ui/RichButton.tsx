@@ -7,12 +7,18 @@ const VARIANT_STYLES: Record<string, CSSProperties> = {
     background: `linear-gradient(135deg, ${C.primary}, ${C.primaryMid})`,
     color: '#fff',
     border: 'none',
-    boxShadow: '0 4px 14px rgba(30,64,175,.3)',
+    boxShadow: '0 4px 14px rgba(99,102,241,.3)',
   },
   secondary: {
     background: C.primaryLight,
     color: C.primary,
-    border: `1.5px solid #93C5FD`,
+    border: 'none',
+  },
+  accent: {
+    background: `linear-gradient(135deg, ${C.cyan}, ${C.accent})`,
+    color: '#fff',
+    border: 'none',
+    boxShadow: '0 4px 14px rgba(6,182,212,.3)',
   },
   success: {
     background: 'linear-gradient(135deg, #059669, #10B981)',
@@ -23,24 +29,24 @@ const VARIANT_STYLES: Record<string, CSSProperties> = {
   danger: {
     background: '#FEE2E2',
     color: C.danger,
-    border: `1.5px solid #FCA5A5`,
+    border: 'none',
   },
   ghost: {
-    background: '#F1F5F9',
+    background: 'transparent',
     color: C.textMuted,
     border: `1.5px solid ${C.border}`,
   },
   white: {
     background: '#fff',
     color: C.primary,
-    border: 'none',
-    boxShadow: '0 4px 12px rgba(0,0,0,.1)',
+    border: `1.5px solid rgba(99,102,241,.2)`,
+    boxShadow: '0 4px 12px rgba(0,0,0,.08)',
   },
   whatsapp: {
-    background: '#25D366',
+    background: '#22C55E',
     color: '#fff',
     border: 'none',
-    boxShadow: '0 4px 14px rgba(37,211,102,.3)',
+    boxShadow: '0 4px 14px rgba(34,197,94,.3)',
   },
 };
 

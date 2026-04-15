@@ -1,5 +1,13 @@
 import api from './api';
-import { ApiResponse, CreateLabOrderRequest, LabOrder, LabResult, LabTestType, PageResponse } from '../types';
+import { ApiResponse, CreateLabOrderRequest, LabOrder, LabResult, LabTestType, PageResponse, PatientAttachment } from '../types';
+
+export interface LabStats {
+  pendingCount: number;
+  sampleCollectedCount: number;
+  processingCount: number;
+  completedTodayCount: number;
+  totalPendingCount: number;
+}
 
 export const labService = {
   async createLabOrder(data: CreateLabOrderRequest): Promise<LabOrder> {
@@ -69,6 +77,47 @@ export const labService = {
     fileType?: string;
   }): Promise<LabResult> {
     const response = await api.post<ApiResponse<LabResult>>('/lab/results', data);
+    return response.data.data;
+  },
+
+  async attachFiles(orderId: string, files: File[]): Promise<PatientAttachment[]> {
+    const formData = new FormData();
+    files.forEach((file) => formData.append('files', file));
+    const response = await api.post<ApiResponse<PatientAttachment[]>>(
+      `/lab/orders/${orderId}/attach`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+    return response.data.data;
+  },
+
+  async getOrderAttachments(orderId: string): Promise<PatientAttachment[]> {
+    const response = await api.get<ApiResponse<PatientAttachment[]>>(
+      `/lab/orders/${orderId}/attachments`
+    );
+    return response.data.data;
+  },
+
+  async deleteOrderAttachment(attachmentId: string): Promise<void> {
+    await api.delete(`/lab/orders/attachments/${attachmentId}`);
+  },
+
+  async getCompletedOrders(page = 0, size = 20): Promise<PageResponse<LabOrder>> {
+    const response = await api.get<ApiResponse<PageResponse<LabOrder>>>('/lab/completed-orders', {
+      params: { page, size },
+    });
+    return response.data.data;
+  },
+
+  async getAllOrders(page = 0, size = 50): Promise<PageResponse<LabOrder>> {
+    const response = await api.get<ApiResponse<PageResponse<LabOrder>>>('/lab/all-orders', {
+      params: { page, size },
+    });
+    return response.data.data;
+  },
+
+  async getLabStats(): Promise<LabStats> {
+    const response = await api.get<ApiResponse<LabStats>>('/lab/stats');
     return response.data.data;
   },
 };

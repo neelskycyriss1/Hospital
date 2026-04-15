@@ -15,8 +15,9 @@ export default function RichCard({ children, style, onClick }: RichCardProps) {
         background: '#fff',
         borderRadius: 16,
         border: `1px solid ${C.border}`,
-        boxShadow: '0 2px 12px rgba(0,0,0,.05)',
+        boxShadow: '0 2px 12px rgba(0,0,0,.04)',
         cursor: onClick ? 'pointer' : undefined,
+        transition: 'box-shadow .18s, border-color .18s',
         ...style,
       }}
     >

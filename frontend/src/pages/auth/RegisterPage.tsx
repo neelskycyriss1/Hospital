@@ -5,8 +5,8 @@ import toast from 'react-hot-toast';
 import { authService } from '../../services/authService';
 import { useAuthStore } from '../../context/authStore';
 import { RegisterRequest, Gender } from '../../types';
-import Button from '../../components/common/Button';
-import { CheckCircleIcon } from '@heroicons/react/24/solid';
+import { C } from '../../utils/uiConstants';
+import Icon from '../../components/ui/Icon';
 
 interface LocationState {
   verifiedPhone?: string;
@@ -18,8 +18,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuthStore();
-  
-  // Get verified phone and token from navigation state
+
   const locationState = location.state as LocationState;
   const verifiedPhone = locationState?.verifiedPhone;
   const verificationToken = locationState?.verificationToken;
@@ -31,20 +30,16 @@ export default function RegisterPage() {
     formState: { errors },
   } = useForm<RegisterRequest>();
 
-  // Check if phone is verified
   useEffect(() => {
     if (!verifiedPhone || !verificationToken) {
-      // Redirect to phone verification if not verified
       toast.error('Please verify your phone number first');
       navigate('/verify-phone');
       return;
     }
-    // Pre-fill phone number
     setValue('phone', verifiedPhone);
   }, [verifiedPhone, verificationToken, navigate, setValue]);
 
   const onSubmit = async (data: RegisterRequest) => {
-    // Include verification token
     data.verificationToken = verificationToken;
     setLoading(true);
     try {
@@ -60,24 +55,15 @@ export default function RegisterPage() {
       navigate('/');
     } catch (error: any) {
       const errorData = error.response?.data;
-      
-      // Handle validation errors (field-specific)
       if (errorData?.data && typeof errorData.data === 'object') {
         const fieldErrors = errorData.data as Record<string, string>;
-        
-        // Show first error in toast, or all if few
-        const errorEntries = Object.entries(fieldErrors);
-        if (errorEntries.length === 1) {
-          toast.error(errorEntries[0][1]);
-        } else if (errorEntries.length <= 3) {
-          errorEntries.forEach(([, message]) => {
-            toast.error(`${message}`);
-          });
+        const entries = Object.entries(fieldErrors);
+        if (entries.length <= 3) {
+          entries.forEach(([, message]) => toast.error(message));
         } else {
-          toast.error(`Please fix ${errorEntries.length} validation errors`);
+          toast.error(`Please fix ${entries.length} validation errors`);
         }
       } else {
-        // Handle general error message
         toast.error(errorData?.message || 'Registration failed. Please try again.');
       }
     } finally {
@@ -85,110 +71,134 @@ export default function RegisterPage() {
     }
   };
 
+  const inputStyle = (hasError: boolean): React.CSSProperties => ({
+    width: '100%', padding: '11px 14px',
+    border: `1.5px solid ${hasError ? C.danger : C.border}`,
+    borderRadius: 10, fontSize: 14, fontFamily: 'inherit',
+    color: C.text, background: '#F8FAFC', boxSizing: 'border-box',
+    outline: 'none', transition: 'border-color .2s',
+  });
+
+  const labelStyle: React.CSSProperties = {
+    display: 'block', fontSize: 11, fontWeight: 700,
+    color: C.textMuted, textTransform: 'uppercase',
+    letterSpacing: 0.7, marginBottom: 6,
+  };
+
   return (
-    <div className="card max-w-lg mx-auto">
-      <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Create your account</h2>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+    <div style={{
+      background: '#fff', borderRadius: 20,
+      padding: 'clamp(24px, 4vw, 32px)',
+      boxShadow: '0 24px 60px rgba(0,0,0,.25)',
+      animation: 'fadeUp .3s ease',
+      maxWidth: 480, width: '100%',
+    }}>
+      <h2 style={{ margin: '0 0 24px', fontSize: 22, fontWeight: 800, color: C.text, textAlign: 'center' }}>
+        Create your account
+      </h2>
+
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <div>
-            <label htmlFor="firstName" className="label">First Name</label>
+            <label style={labelStyle}>First Name</label>
             <input
               type="text"
-              id="firstName"
               {...register('firstName', { required: 'First name is required' })}
-              className={`input ${errors.firstName ? 'input-error' : ''}`}
+              style={inputStyle(!!errors.firstName)}
             />
-            {errors.firstName && <p className="mt-1 text-sm text-red-600">{errors.firstName.message}</p>}
+            {errors.firstName && <p style={{ margin: '4px 0 0', fontSize: 11, color: C.danger, fontWeight: 600 }}>{errors.firstName.message}</p>}
           </div>
           <div>
-            <label htmlFor="lastName" className="label">Last Name</label>
+            <label style={labelStyle}>Last Name</label>
             <input
               type="text"
-              id="lastName"
               {...register('lastName', { required: 'Last name is required' })}
-              className={`input ${errors.lastName ? 'input-error' : ''}`}
+              style={inputStyle(!!errors.lastName)}
             />
-            {errors.lastName && <p className="mt-1 text-sm text-red-600">{errors.lastName.message}</p>}
+            {errors.lastName && <p style={{ margin: '4px 0 0', fontSize: 11, color: C.danger, fontWeight: 600 }}>{errors.lastName.message}</p>}
           </div>
         </div>
 
         <div>
-          <label htmlFor="email" className="label">Email</label>
+          <label style={labelStyle}>Email</label>
           <input
             type="email"
-            id="email"
             {...register('email', {
               required: 'Email is required',
               pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: 'Invalid email' },
             })}
-            className={`input ${errors.email ? 'input-error' : ''}`}
+            style={inputStyle(!!errors.email)}
           />
-          {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>}
+          {errors.email && <p style={{ margin: '4px 0 0', fontSize: 11, color: C.danger, fontWeight: 600 }}>{errors.email.message}</p>}
         </div>
 
         <div>
-          <label htmlFor="phone" className="label">Phone Number</label>
-          <div className="relative">
+          <label style={labelStyle}>Phone Number</label>
+          <div style={{ position: 'relative' }}>
             <input
               type="tel"
-              id="phone"
               {...register('phone', { required: 'Phone number is required' })}
-              className={`input pr-10 bg-gray-50 ${errors.phone ? 'input-error' : ''}`}
+              style={{ ...inputStyle(!!errors.phone), background: '#F1F5F9', paddingRight: 36 }}
               readOnly
             />
-            <CheckCircleIcon className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-green-500" />
+            <Icon name="check" size={18} color={C.success} className="absolute right-3 top-1/2 transform -translate-y-1/2" />
           </div>
-          <p className="mt-1 text-sm text-green-600 flex items-center gap-1">
-            <CheckCircleIcon className="h-4 w-4" />
-            Phone number verified - You'll use OTP to login
+          <p style={{ margin: '4px 0 0', fontSize: 11, color: C.success, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <Icon name="check" size={12} color={C.success} /> Phone number verified
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <div>
-            <label htmlFor="dateOfBirth" className="label">Date of Birth</label>
+            <label style={labelStyle}>Date of Birth</label>
             <input
               type="date"
-              id="dateOfBirth"
               {...register('dateOfBirth', { required: 'Date of birth is required' })}
-              className={`input ${errors.dateOfBirth ? 'input-error' : ''}`}
+              style={inputStyle(!!errors.dateOfBirth)}
             />
-            {errors.dateOfBirth && <p className="mt-1 text-sm text-red-600">{errors.dateOfBirth.message}</p>}
+            {errors.dateOfBirth && <p style={{ margin: '4px 0 0', fontSize: 11, color: C.danger, fontWeight: 600 }}>{errors.dateOfBirth.message}</p>}
           </div>
           <div>
-            <label htmlFor="gender" className="label">Gender</label>
+            <label style={labelStyle}>Gender</label>
             <select
-              id="gender"
               {...register('gender', { required: 'Gender is required' })}
-              className={`input ${errors.gender ? 'input-error' : ''}`}
+              style={{ ...inputStyle(!!errors.gender), cursor: 'pointer' }}
             >
-              <option value="">Select gender</option>
+              <option value="">Select</option>
               <option value={Gender.MALE}>Male</option>
               <option value={Gender.FEMALE}>Female</option>
               <option value={Gender.OTHER}>Other</option>
             </select>
-            {errors.gender && <p className="mt-1 text-sm text-red-600">{errors.gender.message}</p>}
+            {errors.gender && <p style={{ margin: '4px 0 0', fontSize: 11, color: C.danger, fontWeight: 600 }}>{errors.gender.message}</p>}
           </div>
         </div>
 
         <div>
-          <label htmlFor="address" className="label">Address (Optional)</label>
-          <input
-            type="text"
-            id="address"
-            {...register('address')}
-            className="input"
-          />
+          <label style={labelStyle}>Address (Optional)</label>
+          <input type="text" {...register('address')} style={inputStyle(false)} />
         </div>
 
-        <Button type="submit" loading={loading} className="w-full">
-          Register
-        </Button>
+        <button
+          type="submit"
+          disabled={loading}
+          style={{
+            width: '100%', padding: '13px 20px',
+            background: `linear-gradient(135deg, ${C.primary}, ${C.primaryMid})`,
+            color: '#fff', border: 'none', borderRadius: 12,
+            fontSize: 14, fontWeight: 700, fontFamily: 'inherit',
+            cursor: loading ? 'not-allowed' : 'pointer',
+            opacity: loading ? 0.6 : 1,
+            boxShadow: '0 4px 14px rgba(99,102,241,.3)',
+            transition: 'all .18s', marginTop: 4,
+          }}
+        >
+          {loading ? 'Registering...' : 'Register'}
+        </button>
       </form>
 
-      <p className="mt-4 text-center text-sm text-gray-600">
+      <p style={{ margin: '16px 0 0', textAlign: 'center', fontSize: 13, color: C.textMuted }}>
         Already have an account?{' '}
-        <Link to="/verify-phone" className="text-primary-600 hover:text-primary-700 font-medium">
+        <Link to="/verify-phone" style={{ color: C.primary, fontWeight: 700, textDecoration: 'none' }}>
           Login with OTP
         </Link>
       </p>

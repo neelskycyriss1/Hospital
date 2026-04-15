@@ -433,11 +433,22 @@ export default function DoctorDashboard() {
       ) : (
         <>
       {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl p-6 text-white">
-        <h1 className="text-2xl font-bold">Welcome, Dr. {doctor?.firstName} {doctor?.lastName}!</h1>
-        <p className="mt-1 text-primary-100">{doctor?.specialization} | {doctor?.departmentName}</p>
-        <p className="mt-2 text-primary-200 text-sm">
-          <CalendarDaysIcon className="h-4 w-4 inline mr-1" />
+      <div
+        style={{
+          background: 'linear-gradient(120deg, #4F46E5 0%, #6366F1 50%, #06B6D4 100%)',
+          borderRadius: 18,
+          padding: 'clamp(20px, 4vw, 28px)',
+          color: '#fff',
+          position: 'relative',
+          overflow: 'hidden',
+          boxShadow: '0 8px 28px rgba(99,102,241,.25)',
+        }}
+      >
+        <div style={{ position: 'absolute', right: -30, top: -30, width: 160, height: 160, borderRadius: '50%', background: 'rgba(255,255,255,.06)', pointerEvents: 'none' }} />
+        <h1 style={{ margin: 0, fontSize: 'clamp(20px, 3vw, 26px)', fontWeight: 800 }}>Welcome, Dr. {doctor?.firstName} {doctor?.lastName}!</h1>
+        <p style={{ margin: '6px 0 0', opacity: 0.8, fontSize: 14 }}>{doctor?.specialization} | {doctor?.departmentName}</p>
+        <p style={{ margin: '8px 0 0', opacity: 0.6, fontSize: 13, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <CalendarDaysIcon className="h-4 w-4" />
           {format(new Date(), 'EEEE, MMMM d, yyyy')}
         </p>
       </div>

@@ -221,6 +221,34 @@ public class LabOrderService {
     }
 
     @Transactional(readOnly = true)
+    public PageResponse<LabOrderDTO> getCompletedOrders(Pageable pageable) {
+        Page<LabOrder> page = labOrderRepository.findCompletedOrders(pageable);
+        return buildPageResponse(page);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<LabOrderDTO> getAllOrders(Pageable pageable) {
+        Page<LabOrder> page = labOrderRepository.findAllOrders(pageable);
+        return buildPageResponse(page);
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<String, Object> getLabStats() {
+        java.util.Map<String, Object> stats = new java.util.LinkedHashMap<>();
+        stats.put("pendingCount", labOrderRepository.countByStatus(LabOrderStatus.ORDERED));
+        stats.put("sampleCollectedCount", labOrderRepository.countByStatus(LabOrderStatus.SAMPLE_COLLECTED));
+        stats.put("processingCount", labOrderRepository.countByStatus(LabOrderStatus.IN_PROGRESS));
+        stats.put("totalPendingCount", labOrderRepository.countPendingOrders());
+        //        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+        java.time.ZoneId zone = java.time.ZoneId.of("Asia/Kolkata");
+        java.time.LocalDate today = java.time.LocalDate.now(zone);
+        java.time.Instant start = today.atStartOfDay(zone).toInstant();
+        java.time.Instant end = today.plusDays(1).atStartOfDay(zone).toInstant();
+        stats.put("completedTodayCount", labOrderRepository.countCompletedBetween(start, end));
+        return stats;
+    }
+
+    @Transactional(readOnly = true)
     public List<LabResultDTO> getPatientResults(UUID patientId) {
         return labResultRepository.findByPatientId(patientId).stream()
                 .map(this::mapResultToDTO)
@@ -368,21 +396,65 @@ public class LabOrderService {
         LabTechnician tech = labTechnicianRepository.findById(technicianId)
             .orElseThrow(() -> new ResourceNotFoundException("LabTechnician", "id", technicianId));
 
-        // 1) Store files and create patient_attachments (auto-save to patient records)
+        saveFilesAsAttachments(order, files, tech);
+
+        order.setStatus(LabOrderStatus.COMPLETED);
+        order.setCompletedAt(Instant.now());
+        order.setAssignedLabTech(tech);
+        labOrderRepository.save(order);
+
+        notificationService.sendLabResultsReadyNotification(order.getId());
+
+        HospitalQueue queue = resolveQueueForLabOrder(order);
+        if (queue != null) {
+            queue.setStatus(QueueStatus.WAITING);
+            queue.setPriority(Math.max(queue.getPriority() != null ? queue.getPriority() : 0, 1));
+            queueRepository.save(queue);
+        }
+    }
+
+    @Transactional
+    public void attachReports(UUID labOrderId, List<MultipartFile> files, UUID technicianId) {
+        LabOrder order = labOrderRepository.findById(labOrderId)
+            .orElseThrow(() -> new ResourceNotFoundException("LabOrder", "id", labOrderId));
+
+        LabTechnician tech = labTechnicianRepository.findById(technicianId)
+            .orElseThrow(() -> new ResourceNotFoundException("LabTechnician", "id", technicianId));
+
+        saveFilesAsAttachments(order, files, tech);
+        log.info("Attached {} file(s) to lab order {} by technician {}", files.size(), labOrderId, technicianId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PatientAttachment> getLabOrderAttachments(UUID labOrderId) {
+        return patientAttachmentRepository.findByLabOrderId(labOrderId);
+    }
+
+    @Transactional
+    public void deleteLabOrderAttachment(UUID attachmentId, UUID technicianId) {
+        PatientAttachment attachment = patientAttachmentRepository.findById(attachmentId)
+            .orElseThrow(() -> new ResourceNotFoundException("PatientAttachment", "id", attachmentId));
+
+        if (attachment.getUploadedByLabTech() == null
+                || !attachment.getUploadedByLabTech().getId().equals(technicianId)) {
+            throw new BadRequestException("You can only delete attachments you uploaded");
+        }
+        attachment.setDeletedAt(Instant.now());
+        patientAttachmentRepository.save(attachment);
+    }
+
+    private void saveFilesAsAttachments(LabOrder order, List<MultipartFile> files, LabTechnician tech) {
         for (MultipartFile file : files) {
             try {
                 Path uploadPath = Paths.get(uploadDir);
                 if (!Files.exists(uploadPath)) {
                     Files.createDirectories(uploadPath);
                 }
-                
+
                 String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
                 Path filePath = uploadPath.resolve(fileName);
                 Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-                
-                String fileUrl = "/uploads/lab-reports/" + fileName;
-                
-                // Auto-save to patient attachments (patient medical records)
+
                 PatientAttachment attachment = PatientAttachment.builder()
                     .patient(order.getPatient())
                     .labOrder(order)
@@ -392,7 +464,7 @@ public class LabOrderService {
                     .originalFileName(file.getOriginalFilename())
                     .fileType(file.getContentType() != null ? file.getContentType() : "application/pdf")
                     .fileSize(file.getSize())
-                    .filePath(fileUrl)
+                    .filePath(filePath.toString())
                     .uploadedByLabTech(tech)
                     .reportDate(LocalDate.now())
                     .build();
@@ -400,24 +472,6 @@ public class LabOrderService {
             } catch (Exception e) {
                 throw new BadRequestException("Failed to upload file: " + e.getMessage());
             }
-        }
-
-        // 2) Mark order as completed
-        order.setStatus(LabOrderStatus.COMPLETED);
-        order.setCompletedAt(Instant.now());
-        order.setAssignedLabTech(tech);
-        labOrderRepository.save(order);
-
-        // 3) Notify doctor and patient
-        notificationService.sendLabResultsReadyNotification(order.getId());
-
-        // 4) Return patient to doctor queue
-        HospitalQueue queue = resolveQueueForLabOrder(order);
-
-        if (queue != null) {
-            queue.setStatus(QueueStatus.WAITING);
-            queue.setPriority(Math.max(queue.getPriority() != null ? queue.getPriority() : 0, 1));
-            queueRepository.save(queue);
         }
     }
 

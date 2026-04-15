@@ -13,6 +13,7 @@ import {
   ChevronRightIcon,
   BellIcon,
   EyeIcon,
+  EyeSlashIcon,
   BriefcaseIcon,
   ShieldCheckIcon,
   HeartIcon,
@@ -27,13 +28,18 @@ import {
   StarIcon,
   BuildingOfficeIcon,
   HomeModernIcon,
+  HomeIcon,
+  Cog6ToothIcon,
+  ArrowRightOnRectangleIcon,
   WrenchScrewdriverIcon,
+  ChartBarIcon,
 } from '@heroicons/react/24/outline';
 import type { ComponentType, SVGProps } from 'react';
 
 type HeroIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 const iconMap: Record<string, HeroIcon> = {
+  home: HomeIcon,
   calendar: CalendarIcon,
   appointments: ClipboardDocumentListIcon,
   lab: BeakerIcon,
@@ -51,6 +57,7 @@ const iconMap: Record<string, HeroIcon> = {
   chevronRight: ChevronRightIcon,
   bell: BellIcon,
   eye: EyeIcon,
+  eyeOff: EyeSlashIcon,
   briefcase: BriefcaseIcon,
   shield: ShieldCheckIcon,
   activity: HeartIcon,
@@ -68,6 +75,9 @@ const iconMap: Record<string, HeroIcon> = {
   surgery: WrenchScrewdriverIcon,
   admission: ClipboardDocumentListIcon,
   hospital: BuildingOfficeIcon,
+  settings: Cog6ToothIcon,
+  logout: ArrowRightOnRectangleIcon,
+  chart: ChartBarIcon,
 };
 
 interface IconProps {

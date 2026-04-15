@@ -20,13 +20,13 @@ public interface PatientAttachmentRepository extends JpaRepository<PatientAttach
     @Query("SELECT pa FROM PatientAttachment pa WHERE pa.patient.id = :patientId AND pa.deletedAt IS NULL ORDER BY pa.createdAt DESC")
     List<PatientAttachment> findAllByPatientId(@Param("patientId") UUID patientId);
 
-    @Query("SELECT pa FROM PatientAttachment pa WHERE pa.patient.id = :patientId AND pa.attachmentType = :type AND pa.deletedAt IS NULL ORDER BY pa.createdAt DESC")
+    @Query("SELECT pa FROM PatientAttachment pa LEFT JOIN FETCH pa.uploadedByDoctor LEFT JOIN FETCH pa.uploadedByLabTech WHERE pa.patient.id = :patientId AND pa.attachmentType = :type AND pa.deletedAt IS NULL ORDER BY pa.createdAt DESC")
     List<PatientAttachment> findByPatientIdAndType(@Param("patientId") UUID patientId, @Param("type") String type);
 
     @Query("SELECT pa FROM PatientAttachment pa WHERE pa.appointment.id = :appointmentId AND pa.deletedAt IS NULL")
     List<PatientAttachment> findByAppointmentId(@Param("appointmentId") UUID appointmentId);
 
-    @Query("SELECT pa FROM PatientAttachment pa WHERE pa.labOrder.id = :labOrderId AND pa.deletedAt IS NULL")
+    @Query("SELECT pa FROM PatientAttachment pa LEFT JOIN FETCH pa.patient LEFT JOIN FETCH pa.uploadedByLabTech WHERE pa.labOrder.id = :labOrderId AND pa.deletedAt IS NULL")
     List<PatientAttachment> findByLabOrderId(@Param("labOrderId") UUID labOrderId);
 
     @Query("SELECT COUNT(pa) FROM PatientAttachment pa WHERE pa.patient.id = :patientId AND pa.deletedAt IS NULL")
