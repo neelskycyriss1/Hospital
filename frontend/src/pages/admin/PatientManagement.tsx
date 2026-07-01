@@ -76,10 +76,10 @@ export default function PatientManagement() {
     }
   };
 
-  const openDetailsModal = (patient: Patient) => {
-    setSelectedPatient(patient);
-    setShowDetailsModal(true);
-  };
+  // const openDetailsModal = (patient: Patient) => {
+  //   setSelectedPatient(patient);
+  //   setShowDetailsModal(true);
+  // };
 
   const openEditModal = (patient: Patient) => {
     setSelectedPatient(patient);

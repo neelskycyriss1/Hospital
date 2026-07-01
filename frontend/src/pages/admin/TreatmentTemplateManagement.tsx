@@ -4,6 +4,7 @@ import {
   adminService,
   TreatmentTemplate,
   CreateTreatmentTemplateRequest,
+  TreatmentTemplateMilestone,
   Department,
 } from '../../services/adminService';
 import { departmentService } from '../../services/departmentService';
@@ -12,12 +13,7 @@ import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import toast from 'react-hot-toast';
-interface TemplateStage {
-  milestoneName: string;
-  description: string;
-  durationDays: number;
-}
-type TreatmentTemplateFormData = CreateTreatmentTemplateRequest & { stages: TemplateStage[] };
+type TreatmentTemplateFormData = CreateTreatmentTemplateRequest & { stages: TreatmentTemplateMilestone[] };
 
 export default function TreatmentTemplateManagement() {
   const [templates, setTemplates] = useState<TreatmentTemplate[]>([]);
@@ -98,7 +94,7 @@ export default function TreatmentTemplateManagement() {
     const { stages, ...rest } = formData;
     const payload: CreateTreatmentTemplateRequest = {
       ...rest,
-      defaultMilestones: stages?.length ? stages : undefined,
+      defaultMilestones: stages?.length ? stages.map(stage => ({ ...stage }))  : undefined,
     };
     try {
       if (editingTemplate) {

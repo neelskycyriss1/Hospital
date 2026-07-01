@@ -150,18 +150,18 @@ export default function DoctorQueue() {
     }
   };
 
-  const handleCompleteConsultation = async (queueId: string) => {
-    setProcessingId(queueId);
-    try {
-      await queueService.completeConsultation(queueId);
-      toast.success('Consultation completed');
-      fetchData();
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to complete consultation');
-    } finally {
-      setProcessingId(null);
-    }
-  };
+  // const handleCompleteConsultation = async (queueId: string) => {
+  //   setProcessingId(queueId);
+  //   try {
+  //     await queueService.completeConsultation(queueId);
+  //     toast.success('Consultation completed');
+  //     fetchData();
+  //   } catch (error: any) {
+  //     toast.error(error.response?.data?.message || 'Failed to complete consultation');
+  //   } finally {
+  //     setProcessingId(null);
+  //   }
+  // };
 
   const handleCancel = async (queueId: string) => {
     if (!confirm('Cancel this consultation?')) return;

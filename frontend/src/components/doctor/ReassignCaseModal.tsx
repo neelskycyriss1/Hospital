@@ -5,7 +5,6 @@ import { doctorService } from '../../services/doctorService';
 import { caseReassignmentService } from '../../services/caseReassignmentService';
 import { Department, Doctor } from '../../types';
 import Button from '../common/Button';
-import LoadingSpinner from '../common/LoadingSpinner';
 import toast from 'react-hot-toast';
 
 interface ReassignCaseModalProps {

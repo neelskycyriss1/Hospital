@@ -515,6 +515,12 @@ export interface TreatmentTemplate {
   totalSessions?: number;
 }
 
+export interface TreatmentTemplateMilestone {
+  milestoneName: string;
+  description: string;
+  durationDays: number;
+}
+
 export interface CreateTreatmentTemplateRequest {
   departmentId: string;
   templateName: string;
@@ -523,8 +529,7 @@ export interface CreateTreatmentTemplateRequest {
   treatmentGoals?: string;
   proceduresPlanned?: string;
   estimatedDuration?: string;
-  /** Array of milestone objects (e.g. { milestoneName, description, durationDays }) */
-  defaultMilestones?: Record<string, unknown>[];
+  defaultMilestones?: TreatmentTemplateMilestone[];
   description?: string;
   basePrice?: number;
   pricePerSession?: number;

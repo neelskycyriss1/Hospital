@@ -1,8 +1,78 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type ChangeEvent, type CSSProperties, type MouseEvent, type TouchEvent } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Trash2, Upload, X, BookOpen, Receipt, PlusCircle, MinusCircle, CheckCircle, Clock, AlertCircle, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { patientMedicalRecordService } from '../../services/patientMedicalRecordService';
 import type { PatientFullProfile } from '../../types';
+
+type PatientFormData = {
+  name: string;
+  address: string;
+  age: string;
+  sex: string;
+  phone: string;
+  height: string;
+  weight: string;
+  bp: string;
+  bloodGroup: string;
+  allergies: string;
+  xrayImage: string | null;
+  billAmount: string;
+  billDate: string;
+  billNotes: string;
+};
+
+type PatientFieldKey = keyof Pick<
+  PatientFormData,
+  'name' | 'address' | 'age' | 'sex' | 'phone' | 'height' | 'weight' | 'bp' | 'bloodGroup' | 'allergies'
+>;
+
+type InvoiceItem = {
+  id: number;
+  description: string;
+  quantity: number;
+  unitPrice: string;
+};
+
+type InvoiceItemField = keyof Pick<InvoiceItem, 'description' | 'quantity' | 'unitPrice'>;
+
+type InputMode = 'draw' | 'type';
+
+type PrescriptionPage = {
+  id: number;
+  canvasData: string | null;
+  text: string;
+  inputMode: InputMode;
+  penSize: number;
+};
+
+type PaymentStatus = 'paid' | 'pending' | 'partial';
+
+interface DrawingCanvasProps {
+  page: PrescriptionPage;
+  onTextChange: (id: number, t: string) => void;
+  onCanvasDataChange: (id: number, d: string | null) => void;
+  onModeChange: (id: number, m: InputMode) => void;
+  onPenSizeChange: (id: number, s: number) => void;
+  onSave: (flush?: { pageId: number; text: string }) => void;
+  showSave: boolean;
+}
+
+const initialPatientData = (): PatientFormData => ({
+  name: '',
+  address: '',
+  age: '',
+  sex: '',
+  phone: '',
+  height: '',
+  weight: '',
+  bp: '',
+  bloodGroup: '',
+  allergies: '',
+  xrayImage: null,
+  billAmount: '',
+  billDate: new Date().toISOString().split('T')[0],
+  billNotes: '',
+});
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 700);
@@ -32,33 +102,38 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
   const [leftTab, setLeftTab]             = useState('patient');
   const [mobilePanel, setMobilePanel]     = useState('info');
 
-  const [patientData, setPatientData] = useState({
-    name:'', address:'', age:'', sex:'', phone:'',
-    height:'', weight:'', bp:'', bloodGroup:'',
-    allergies:'', xrayImage: null,
-    billAmount:'', billDate: new Date().toISOString().split('T')[0], billNotes:''
-  });
+  const [patientData, setPatientData] = useState<PatientFormData>(initialPatientData);
 
   const [invoiceData, setInvoiceData] = useState({
     invoiceNo: `INV-${Date.now().toString().slice(-6)}`,
     invoiceDate: new Date().toISOString().split('T')[0],
-    paymentStatus: 'pending', paymentMode: 'cash', amountPaid: '', notes: '',
+    paymentStatus: 'pending' as PaymentStatus,
+    paymentMode: 'cash',
+    amountPaid: '',
+    notes: '',
   });
 
-  const [invoiceItems, setInvoiceItems] = useState([
+  const [invoiceItems, setInvoiceItems] = useState<InvoiceItem[]>([
     { id: 1, description: '', quantity: 1, unitPrice: '' },
   ]);
 
-  const addInvoiceItem    = () => setInvoiceItems(p => [...p, { id: Date.now(), description: '', quantity: 1, unitPrice: '' }]);
-  const removeInvoiceItem = id => { if (invoiceItems.length > 1) setInvoiceItems(p => p.filter(i => i.id !== id)); };
-  const updateInvoiceItem = (id, field, value) => setInvoiceItems(p => p.map(i => i.id === id ? { ...i, [field]: value } : i));
+  const addInvoiceItem = () =>
+    setInvoiceItems(p => [...p, { id: Date.now(), description: '', quantity: 1, unitPrice: '' }]);
+  const removeInvoiceItem = (id: number) => {
+    if (invoiceItems.length > 1) setInvoiceItems(p => p.filter(i => i.id !== id));
+  };
+  const updateInvoiceItem = (id: number, field: InvoiceItemField, value: string | number) =>
+    setInvoiceItems(p => p.map(i => (i.id === id ? { ...i, [field]: value } : i)));
 
-  const subtotal      = invoiceItems.reduce((s, i) => s + (parseFloat(i.quantity) || 0) * (parseFloat(i.unitPrice) || 0), 0);
+  const subtotal = invoiceItems.reduce(
+    (s, i) => s + (Number(i.quantity) || 0) * (parseFloat(i.unitPrice) || 0),
+    0
+  );
   const amountPaidNum = parseFloat(invoiceData.amountPaid) || 0;
   const balanceDue    = subtotal - amountPaidNum;
 
-  const [prescriptionPages, setPrescriptionPages] = useState([
-    { id: 1, canvasData: null, text: '', inputMode: 'draw', penSize: 2 }
+  const [prescriptionPages, setPrescriptionPages] = useState<PrescriptionPage[]>([
+    { id: 1, canvasData: null, text: '', inputMode: 'draw', penSize: 2 },
   ]);
   const totalSpreads = prescriptionPages.length;
 
@@ -89,10 +164,10 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
         try {
           const parsed = JSON.parse(content);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            const pages = parsed.map((p, i) => ({
-              id: p.id ?? Date.now() + i,
-              canvasData: p.canvasData ?? null,
-              text: p.text ?? '',
+            const pages: PrescriptionPage[] = parsed.map((p: Record<string, unknown>, i: number) => ({
+              id: typeof p.id === 'number' ? p.id : Date.now() + i,
+              canvasData: typeof p.canvasData === 'string' ? p.canvasData : null,
+              text: typeof p.text === 'string' ? p.text : '',
               inputMode: p.inputMode === 'type' ? 'type' : 'draw',
               penSize: typeof p.penSize === 'number' ? p.penSize : 2,
             }));
@@ -114,7 +189,7 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
   };
 
   const addPrescriptionPage = () => {
-    const np = { id: Date.now(), canvasData: null, text: '', inputMode: 'draw', penSize: 2 };
+    const np: PrescriptionPage = { id: Date.now(), canvasData: null, text: '', inputMode: 'draw', penSize: 2 };
     setPrescriptionPages(p => [...p, np]);
     setJustAdded(true);
     setTimeout(() => {
@@ -127,17 +202,26 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
     }, 300);
   };
 
-  const saveCanvasData    = (id, d) => setPrescriptionPages(p => p.map(x => x.id === id ? { ...x, canvasData: d } : x));
-  const updatePageText    = (id, t) => setPrescriptionPages(p => p.map(x => x.id === id ? { ...x, text: t } : x));
-  const updatePageMode    = (id, m) => setPrescriptionPages(p => p.map(x => x.id === id ? { ...x, inputMode: m } : x));
-  const updatePagePenSize = (id, s) => setPrescriptionPages(p => p.map(x => x.id === id ? { ...x, penSize: s } : x));
-  const handlePC = (f, v) => setPatientData(p => ({ ...p, [f]: v }));
+  const saveCanvasData = (id: number, d: string | null) =>
+    setPrescriptionPages(p => p.map(x => (x.id === id ? { ...x, canvasData: d } : x)));
+  const updatePageText = (id: number, t: string) =>
+    setPrescriptionPages(p => p.map(x => (x.id === id ? { ...x, text: t } : x)));
+  const updatePageMode = (id: number, m: InputMode) =>
+    setPrescriptionPages(p => p.map(x => (x.id === id ? { ...x, inputMode: m } : x)));
+  const updatePagePenSize = (id: number, s: number) =>
+    setPrescriptionPages(p => p.map(x => (x.id === id ? { ...x, penSize: s } : x)));
+  const handlePC = (f: keyof PatientFormData, v: string) => setPatientData(p => ({ ...p, [f]: v }));
 
-  const handleXrayUpload = e => {
-    const file = e.target.files[0];
+  const handleXrayUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (file) {
       const r = new FileReader();
-      r.onload = ev => setPatientData(p => ({ ...p, xrayImage: ev.target.result }));
+      r.onload = ev => {
+        const result = ev.target?.result;
+        if (typeof result === 'string') {
+          setPatientData(p => ({ ...p, xrayImage: result }));
+        }
+      };
       r.readAsDataURL(file);
     }
   };
@@ -171,54 +255,91 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
   };
 
   // ── Drawing Canvas ───────────────────────────────────────────────────────
-  const DrawingCanvas = ({ page, onTextChange, onCanvasDataChange, onModeChange, onPenSizeChange, onSave, showSave }) => {
-    const canvasRef   = useRef(null);
-    const textareaRef = useRef(null);
+  const DrawingCanvas = ({
+    page,
+    onTextChange,
+    onCanvasDataChange,
+    onModeChange,
+    onPenSizeChange,
+    onSave,
+    showSave,
+  }: DrawingCanvasProps) => {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
     const [isDrawing, setIsDrawing] = useState(false);
-    const [ctx, setCtx]             = useState(null);
+    const [ctx, setCtx] = useState<CanvasRenderingContext2D | null>(null);
 
     useEffect(() => {
-      const canvas = canvasRef.current; if (!canvas) return;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
       const context = canvas.getContext('2d');
+      if (!context) return;
       setCtx(context);
       const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * 2; canvas.height = rect.height * 2;
+      canvas.width = rect.width * 2;
+      canvas.height = rect.height * 2;
       context.scale(2, 2);
       if (page.canvasData) {
         const img = new Image();
         img.onload = () => context.drawImage(img, 0, 0, rect.width, rect.height);
         img.src = page.canvasData;
-      } else { context.fillStyle = 'white'; context.fillRect(0, 0, rect.width, rect.height); }
-    }, []);
+      } else {
+        context.fillStyle = 'white';
+        context.fillRect(0, 0, rect.width, rect.height);
+      }
+    }, [page.canvasData]);
 
-    const getPos = e => {
-      const rect = canvasRef.current.getBoundingClientRect();
-      const touch = e.touches?.[0] || e.changedTouches?.[0];
-      return { x: (touch?.clientX ?? e.clientX) - rect.left, y: (touch?.clientY ?? e.clientY) - rect.top };
+    const getPos = (e: MouseEvent | TouchEvent) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return { x: 0, y: 0 };
+      const rect = canvas.getBoundingClientRect();
+      const touch = 'touches' in e ? e.touches[0] ?? e.changedTouches[0] : undefined;
+      const clientX = touch?.clientX ?? ('clientX' in e ? e.clientX : 0);
+      const clientY = touch?.clientY ?? ('clientY' in e ? e.clientY : 0);
+      return { x: clientX - rect.left, y: clientY - rect.top };
     };
-    const startDrawing = e => {
-      if (!ctx || page.inputMode !== 'draw') return; e.preventDefault();
-      const { x, y } = getPos(e); ctx.beginPath(); ctx.moveTo(x, y);
-      ctx.strokeStyle = '#1a1a2e'; ctx.lineWidth = page.penSize; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const startDrawing = (e: MouseEvent | TouchEvent) => {
+      if (!ctx || page.inputMode !== 'draw') return;
+      e.preventDefault();
+      const { x, y } = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.strokeStyle = '#1a1a2e';
+      ctx.lineWidth = page.penSize;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       setIsDrawing(true);
     };
-    const draw = e => {
-      if (!isDrawing || !ctx || page.inputMode !== 'draw') return; e.preventDefault();
-      const { x, y } = getPos(e); ctx.lineTo(x, y); ctx.stroke();
+    const draw = (e: MouseEvent | TouchEvent) => {
+      if (!isDrawing || !ctx || page.inputMode !== 'draw') return;
+      e.preventDefault();
+      const { x, y } = getPos(e);
+      ctx.lineTo(x, y);
+      ctx.stroke();
     };
     const stopDrawing = () => {
-      if (isDrawing && ctx) { ctx.closePath(); setIsDrawing(false); onCanvasDataChange(page.id, canvasRef.current.toDataURL()); }
+      if (isDrawing && ctx && canvasRef.current) {
+        ctx.closePath();
+        setIsDrawing(false);
+        onCanvasDataChange(page.id, canvasRef.current.toDataURL());
+      }
     };
     const clearCanvas = () => {
-      if (!ctx) return;
+      if (!ctx || !canvasRef.current) return;
       const rect = canvasRef.current.getBoundingClientRect();
-      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, rect.width, rect.height);
       onCanvasDataChange(page.id, null);
-      if (textareaRef.current) { textareaRef.current.value = ''; onTextChange(page.id, ''); }
+      if (textareaRef.current) {
+        textareaRef.current.value = '';
+        onTextChange(page.id, '');
+      }
     };
     const toggleMode = () => {
-      const nm = page.inputMode === 'draw' ? 'type' : 'draw';
-      if (page.inputMode === 'type' && textareaRef.current) onTextChange(page.id, textareaRef.current.value);
+      const nm: InputMode = page.inputMode === 'draw' ? 'type' : 'draw';
+      if (page.inputMode === 'type' && textareaRef.current) {
+        onTextChange(page.id, textareaRef.current.value);
+      }
       onModeChange(page.id, nm);
       if (nm === 'type') setTimeout(() => textareaRef.current?.focus(), 100);
     };
@@ -280,9 +401,12 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
   };
 
   // ── Status config ────────────────────────────────────────────────────────
-  const SC = {
-    paid:    { color: '#059669', bg: '#d1fae5', border: '#a7f3d0', icon: <CheckCircle size={10} />, label: 'PAID' },
-    pending: { color: '#d97706', bg: '#fef3c7', border: '#fcd34d', icon: <Clock size={10} />,        label: 'PENDING' },
+  const SC: Record<
+    PaymentStatus,
+    { color: string; bg: string; border: string; icon: JSX.Element; label: string }
+  > = {
+    paid: { color: '#059669', bg: '#d1fae5', border: '#a7f3d0', icon: <CheckCircle size={10} />, label: 'PAID' },
+    pending: { color: '#d97706', bg: '#fef3c7', border: '#fcd34d', icon: <Clock size={10} />, label: 'PENDING' },
     partial: { color: '#7c3aed', bg: '#ede9fe', border: '#c4b5fd', icon: <AlertCircle size={10} />, label: 'PARTIAL' },
   };
 
@@ -290,7 +414,16 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
   const sectionTitle = { fontSize: '0.66rem', fontWeight: 700, color: '#374151', margin: '0 0 7px', textTransform: 'uppercase', letterSpacing: '0.05em' };
   const fieldLabel   = { fontSize: '0.62rem', fontWeight: 600, width: 44, flexShrink: 0, color: '#6b7280' };
   const rowWrap      = { display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 };
-  const lineInput    = bc => ({ flex: 1, fontSize: '0.65rem', borderBottom: `1px solid ${bc}`, background: 'transparent', outline: 'none', padding: '3px 0', color: '#1f2937', minWidth: 0 });
+  const lineInput = (bc: string): CSSProperties => ({
+    flex: 1,
+    fontSize: '0.65rem',
+    borderBottom: `1px solid ${bc}`,
+    background: 'transparent',
+    outline: 'none',
+    padding: '3px 0',
+    color: '#1f2937',
+    minWidth: 0,
+  });
 
   // ── Patient Info Tab ─────────────────────────────────────────────────────
   const PatientTab = () => (
@@ -302,7 +435,12 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
           <div style={{ width: 22, height: 22, borderRadius: 6, background: 'linear-gradient(135deg,#fef3d0,#fce7a8)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>👤</div>
           <h3 style={sectionTitle}>Basic Details</h3>
         </div>
-        {[{ l: 'Name', f: 'name', ph: 'Patient full name' }, { l: 'Phone', f: 'phone', ph: 'Phone number' }].map(({ l, f, ph }) => (
+        {(
+          [
+            { l: 'Name', f: 'name' as PatientFieldKey, ph: 'Patient full name' },
+            { l: 'Phone', f: 'phone' as PatientFieldKey, ph: 'Phone number' },
+          ] as const
+        ).map(({ l, f, ph }) => (
           <div key={f} style={rowWrap}>
             <label style={fieldLabel}>{l}:</label>
             <input type="text" value={patientData[f]} onChange={e => handlePC(f, e.target.value)} placeholder={ph} style={lineInput('#d1c5a0')} />
@@ -330,7 +468,14 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
           <h3 style={{ ...sectionTitle, color: '#1e40af' }}>Vital Signs</h3>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
-          {[{ l: 'Height', f: 'height', ph: 'cm' }, { l: 'Weight', f: 'weight', ph: 'kg' }, { l: 'BP', f: 'bp', ph: '120/80' }, { l: 'Blood Grp', f: 'bloodGroup', ph: 'A+' }].map(({ l, f, ph }) => (
+          {(
+            [
+              { l: 'Height', f: 'height' as PatientFieldKey, ph: 'cm' },
+              { l: 'Weight', f: 'weight' as PatientFieldKey, ph: 'kg' },
+              { l: 'BP', f: 'bp' as PatientFieldKey, ph: '120/80' },
+              { l: 'Blood Grp', f: 'bloodGroup' as PatientFieldKey, ph: 'A+' },
+            ] as const
+          ).map(({ l, f, ph }) => (
             <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'white', borderRadius: 6, padding: '6px 8px', border: '1px solid #dbeafe' }}>
               <label style={{ fontSize: '0.58rem', fontWeight: 600, color: '#3b82f6', flexShrink: 0, minWidth: 40 }}>{l}</label>
               <input type="text" value={patientData[f]} onChange={e => handlePC(f, e.target.value)} placeholder={ph}
@@ -500,7 +645,7 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
           <div style={{ background: '#fef9ee', borderTop: '1px solid #e8d5a3', padding: '10px 12px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <div>
               <div style={{ fontSize: '0.52rem', fontWeight: 700, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>Payment Status</div>
-              <select value={invoiceData.paymentStatus} onChange={e => setInvoiceData(p => ({ ...p, paymentStatus: e.target.value }))}
+              <select value={invoiceData.paymentStatus} onChange={e => setInvoiceData(p => ({ ...p, paymentStatus: e.target.value as PaymentStatus }))}
                 style={{ width: '100%', fontSize: '0.62rem', border: '1px solid #d1c5a0', borderRadius: 6, padding: '5px 6px', background: 'white', outline: 'none', color: '#1f2937', cursor: 'pointer', boxSizing: 'border-box' }}>
                 <option value="pending">⏳ Pending</option>
                 <option value="paid">✅ Paid</option>
@@ -570,7 +715,7 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
   );
 
   // ── Right Page (prescription) ────────────────────────────────────────────
-  const RightPage = ({ page }) => (
+  const RightPage = ({ page }: { page: PrescriptionPage }) => (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'white', padding: '11px' }}>
       <div style={{ borderBottom: '2px solid #8b6914', paddingBottom: 8, marginBottom: 8, flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -600,25 +745,31 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
   );
 
   // ── Spread animation ─────────────────────────────────────────────────────
-  const spreadStyle = sn => {
-    const base = { position: 'absolute', top: 0, left: 0, width: '100%', transition: 'all 0.5s cubic-bezier(0.77,0,0.175,1)' };
+  const spreadStyle = (sn: number): CSSProperties => {
+    const base: CSSProperties = {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: '100%',
+      transition: 'all 0.5s cubic-bezier(0.77,0,0.175,1)',
+    };
     if (!isAnimating) {
       return sn === currentSpread
         ? { ...base, opacity: 1, visibility: 'visible', pointerEvents: 'auto' }
         : { ...base, opacity: 0, visibility: 'hidden', pointerEvents: 'none' };
     }
     if (pageDirection === 'next') {
-      if (sn === currentSpread)     return { ...base, animation: 'flipOut 0.5s cubic-bezier(0.77,0,0.175,1) forwards' };
+      if (sn === currentSpread) return { ...base, animation: 'flipOut 0.5s cubic-bezier(0.77,0,0.175,1) forwards' };
       if (sn === currentSpread + 1) return { ...base, animation: 'flipIn 0.5s cubic-bezier(0.77,0,0.175,1) forwards' };
     } else {
-      if (sn === currentSpread)     return { ...base, animation: 'flipOutBack 0.5s cubic-bezier(0.77,0,0.175,1) forwards' };
+      if (sn === currentSpread) return { ...base, animation: 'flipOutBack 0.5s cubic-bezier(0.77,0,0.175,1) forwards' };
       if (sn === currentSpread - 1) return { ...base, animation: 'flipInBack 0.5s cubic-bezier(0.77,0,0.175,1) forwards' };
     }
     return { ...base, opacity: 0, visibility: 'hidden', pointerEvents: 'none' };
   };
 
   // ── Mobile Spread: single-column, natural height, scrollable ────────────
-  const MobileSpread = ({ page }) => (
+  const MobileSpread = ({ page }: { page: PrescriptionPage }) => (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
 
       {/* Panel switcher */}
@@ -662,7 +813,7 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
   );
 
   // ── Desktop Spread: side-by-side ─────────────────────────────────────────
-  const DesktopSpread = ({ page }) => (
+  const DesktopSpread = ({ page }: { page: PrescriptionPage }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 4, maxWidth: 1300, margin: '0 auto' }}>
       <div style={{ background: 'white', borderRadius: '4px 12px 12px 4px', height: 590, overflow: 'hidden', boxShadow: '-4px 0 0 #8b6914,0 20px 60px rgba(0,0,0,0.3)', border: '1px solid #d4a853', borderLeft: '6px solid #8b6914' }}>
         <LeftPage />
@@ -724,7 +875,13 @@ export default function PatientCardBook({ patientId, profile }: PatientCardBookP
                 {/* Patient record fields */}
                 <div style={{ background: 'rgba(255,255,255,0.72)', borderRadius: 10, padding: '13px', border: '1px solid rgba(180,140,60,0.25)', marginBottom: 13 }}>
                   <div style={{ fontSize: '0.6rem', fontWeight: 700, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 9 }}>📋 Patient Record</div>
-                  {[{ label: 'Name', field: 'name' }, { label: 'Address', field: 'address' }, { label: 'Phone', field: 'phone' }].map(({ label, field }) => (
+                  {(
+                    [
+                      { label: 'Name', field: 'name' as PatientFieldKey },
+                      { label: 'Address', field: 'address' as PatientFieldKey },
+                      { label: 'Phone', field: 'phone' as PatientFieldKey },
+                    ] as const
+                  ).map(({ label, field }) => (
                     <div key={field} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                       <span style={{ fontSize: '0.67rem', fontWeight: 700, color: '#374151', width: 52, flexShrink: 0 }}>{label}:</span>
                       <input type="text" value={patientData[field]} onChange={e => handlePC(field, e.target.value)}

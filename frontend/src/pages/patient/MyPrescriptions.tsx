@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { patientService } from '../../services/patientService';
-import { Prescription, PrescriptionItem } from '../../types';
+import { Prescription } from '../../types';
 import { C } from '../../utils/uiConstants';
 import Icon from '../../components/ui/Icon';
 import RichButton from '../../components/ui/RichButton';

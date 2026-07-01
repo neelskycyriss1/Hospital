@@ -8,8 +8,7 @@ import {
   CheckCircleIcon,
   ClockIcon,
   TrashIcon,
-  MagnifyingGlassIcon,
-  DocumentDuplicateIcon,
+  MagnifyingGlassIcon,  
   CalendarIcon,
 } from '@heroicons/react/24/outline';
 import api from '../../../services/api';
@@ -264,6 +263,7 @@ export default function PatientTreatmentPlansTab({ patientId, triggerOpenForm, o
 
       // Suggest follow-up appointment
       setFollowUpLoading(true);
+      console.log(followUpLoading);
       try {
         const resp = await api.get('/doctor/patients/follow-up/suggest');
         const data = resp.data?.data;

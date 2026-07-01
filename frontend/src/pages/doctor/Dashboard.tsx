@@ -15,8 +15,7 @@ import {
   PlayIcon,
   CheckIcon,
   XMarkIcon,
-  ArrowPathIcon,
-  BeakerIcon,
+  ArrowPathIcon,  
   DocumentTextIcon,
   CalendarDaysIcon as CalendarIcon,
 } from '@heroicons/react/24/outline';
@@ -194,30 +193,30 @@ export default function DoctorDashboard() {
     }
   };
 
-  const handleCompleteConsultation = async (id: string, isWalkIn?: boolean) => {
-    setUpdatingAppointment(id);
-    try {
-      if (isWalkIn) {
-        await queueService.completeConsultation(id);
-      } else {
-        await appointmentService.completeConsultation(id);
-      }
-      toast.success('Consultation completed');
-      if (doctor) {
-        await fetchAppointmentsForDate(doctor.id, selectedDate);
-        const [count, queue] = await Promise.all([
-          queueService.getWaitingCount(doctor.id),
-          queueService.getDoctorWaitingQueue(doctor.id),
-        ]);
-        setWaitingCount(count);
-        setCurrentQueue(queue.slice(0, 5));
-      }
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to complete consultation');
-    } finally {
-      setUpdatingAppointment(null);
-    }
-  };
+  // const handleCompleteConsultation = async (id: string, isWalkIn?: boolean) => {
+  //   setUpdatingAppointment(id);
+  //   try {
+  //     if (isWalkIn) {
+  //       await queueService.completeConsultation(id);
+  //     } else {
+  //       await appointmentService.completeConsultation(id);
+  //     }
+  //     toast.success('Consultation completed');
+  //     if (doctor) {
+  //       await fetchAppointmentsForDate(doctor.id, selectedDate);
+  //       const [count, queue] = await Promise.all([
+  //         queueService.getWaitingCount(doctor.id),
+  //         queueService.getDoctorWaitingQueue(doctor.id),
+  //       ]);
+  //       setWaitingCount(count);
+  //       setCurrentQueue(queue.slice(0, 5));
+  //     }
+  //   } catch (err: any) {
+  //     toast.error(err.response?.data?.message || 'Failed to complete consultation');
+  //   } finally {
+  //     setUpdatingAppointment(null);
+  //   }
+  // };
 
   const handleMarkNoShow = async (id: string, isWalkIn?: boolean) => {
     if (!confirm('Are you sure you want to mark this patient as No Show?')) return;

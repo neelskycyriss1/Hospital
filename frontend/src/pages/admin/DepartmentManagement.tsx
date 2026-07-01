@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, ChevronRightIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { departmentService } from '../../services/departmentService';
 import { adminService, CreateDepartmentRequest } from '../../services/adminService';
 import { doctorService } from '../../services/doctorService';
